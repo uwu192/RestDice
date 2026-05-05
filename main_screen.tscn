@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bb8ccv61jj5ag"]
+
+[ext_resource type="Script" uid="uid://rh8raxne8dbp" path="res://main_screen.gd" id="1_tjn2e"]
+
+[node name="MainScreen" type="Control" unique_id=1823227599]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tjn2e")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=57733735]
+layout_mode = 0
+offset_right = 1153.0
+offset_bottom = 649.0
+color = Color(0.015686275, 0.11764706, 0.11764706, 1)
+
+[node name="Label" type="Label" parent="." unique_id=575047567]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 75.0
+offset_right = 485.0
+offset_bottom = 166.0
+text = "Số lượt hiện tại: 0"
+
+[node name="Reward1" type="Button" parent="." unique_id=1306434254]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 331.0
+offset_top = 160.0
+offset_right = -714.0
+offset_bottom = -413.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Test 1	"
+
+[node name="Reward2" type="Button" parent="." unique_id=757189191]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 525.0
+offset_top = 155.0
+offset_right = -520.0
+offset_bottom = -418.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Test 2
+"
+
+[node name="Reward3" type="Button" parent="." unique_id=1118395685]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 713.0
+offset_top = 160.0
+offset_right = -332.0
+offset_bottom = -413.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Test 3
+"
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=277725237]
+
+[connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]

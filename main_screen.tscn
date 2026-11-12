@@ -1,21 +1,21 @@
 [gd_scene format=3 uid="uid://bb8ccv61jj5ag"]
 
-[ext_resource type="Script" uid="uid://rh8raxne8dbp" path="res://main_screen.gd" id="1_tjn2e"]
+[ext_resource type="Script" uid="uid://rh8raxne8dbp" path="res://script/main_screen.gd" id="1_tjn2e"]
+[ext_resource type="Script" uid="uid://dwwpifj10sx88" path="res://script/save_manager.gd" id="2_w0p2i"]
+[ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_7a4el"]
 
 [node name="MainScreen" type="Control" unique_id=1823227599]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = -1.0
+offset_right = -1.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_tjn2e")
-
-[node name="ColorRect" type="ColorRect" parent="." unique_id=57733735]
-layout_mode = 0
-offset_right = 1153.0
-offset_bottom = 649.0
-color = Color(0.015686275, 0.11764706, 0.11764706, 1)
 
 [node name="Label" type="Label" parent="." unique_id=575047567]
 layout_mode = 0
@@ -66,6 +66,37 @@ grow_vertical = 2
 text = "Test 3
 "
 
-[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=277725237]
+[node name="Label2" type="Label" parent="." unique_id=2036230077]
+modulate = Color(0.3755271, 0.80532277, 0.9072257, 1)
+self_modulate = Color(0.7842803, 0.6979457, 0.8910818, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 31.0
+offset_top = 62.0
+offset_right = -995.0
+offset_bottom = -458.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SaveManager" type="Node" parent="." unique_id=1378379789]
+script = ExtResource("2_w0p2i")
+
+[node name="HabiticaAPI" type="Node" parent="." unique_id=2110503854]
+script = ExtResource("3_7a4el")
+
+[node name="HTTPRequest" type="HTTPRequest" parent="HabiticaAPI" unique_id=277725237]
+
+[node name="Screen_roll" type="Button" parent="." unique_id=1611877582]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 242.0
+offset_right = 253.0
+offset_bottom = 307.0
+text = "Start screen roll"
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
+[connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]
+[connection signal="pressed" from="Reward3" to="." method="_on_reward_3_pressed"]
+[connection signal="pressed" from="Screen_roll" to="." method="_on_screen_roll_pressed"]

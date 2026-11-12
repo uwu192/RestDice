@@ -17,12 +17,6 @@ var data_from_habitica:PackedByteArray
 var data_to_habitica;
 var url = "https://habitica.com/api/v3/user"
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	$Label.text = "Hiện đang có " + str(roll) + " lượt roll"
-	
-	pass # Replace with function body.
-
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -38,7 +32,7 @@ func _return_gold_left(body:PackedByteArray):
 
 func _update_gold_left():
 	$HTTPRequest.request(url, headerAPI, HTTPClient.METHOD_GET)
-	#API -> [0]: result, [1]: response_code, [2]: header, [3]: body
+	#API -> [0]: object, [1]: response_code, [2]: header, [3]: body
 	var data_from_habitica = await $HTTPRequest.request_completed
 	gold = _return_gold_left(data_from_habitica[3])
 

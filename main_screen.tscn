@@ -96,7 +96,71 @@ offset_right = 253.0
 offset_bottom = 307.0
 text = "Start screen roll"
 
+[node name="PanelSelection" type="Panel" parent="." unique_id=1814807550]
+visible = false
+layout_mode = 0
+offset_left = 349.0
+offset_top = 260.0
+offset_right = 1113.0
+offset_bottom = 640.0
+
+[node name="SelectDice1" type="Button" parent="PanelSelection" unique_id=971907542]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.062000003
+anchor_top = 0.5
+anchor_right = 0.21200001
+anchor_bottom = 0.88000005
+offset_left = -0.08600044
+offset_top = -1.0
+offset_right = -0.036003113
+offset_bottom = 0.039993286
+text = "Roll 1"
+
+[node name="SelectDice2" type="Button" parent="PanelSelection" unique_id=315405674]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.062000003
+anchor_top = 0.5
+anchor_right = 0.21200001
+anchor_bottom = 0.88000005
+offset_left = 265.91397
+offset_top = -1.0
+offset_right = 265.964
+offset_bottom = 0.039978027
+text = "Roll 2"
+
+[node name="SelectDice3" type="Button" parent="PanelSelection" unique_id=1565228666]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.062000003
+anchor_top = 0.5
+anchor_right = 0.21200001
+anchor_bottom = 0.88000005
+offset_left = 509.91397
+offset_top = -1.0
+offset_right = 509.964
+offset_bottom = 0.039978027
+text = "Roll 3"
+
+[node name="ClosePanelSelection" type="Button" parent="PanelSelection" unique_id=406384708]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.062000003
+anchor_top = 0.5
+anchor_right = 0.21200001
+anchor_bottom = 0.88000005
+offset_left = 652.632
+offset_top = -188.0
+offset_right = 601.682
+offset_bottom = -278.40002
+text = "X"
+
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]
 [connection signal="pressed" from="Reward3" to="." method="_on_reward_3_pressed"]
 [connection signal="pressed" from="Screen_roll" to="." method="_on_screen_roll_pressed"]
+[connection signal="pressed" from="PanelSelection/SelectDice1" to="." method="_SelectDice1_pressed"]
+[connection signal="pressed" from="PanelSelection/SelectDice2" to="." method="_SelectDice2_pressed"]
+[connection signal="pressed" from="PanelSelection/SelectDice3" to="." method="_SelectDice3_pressed"]
+[connection signal="pressed" from="PanelSelection/ClosePanelSelection" to="." method="ClosePanel_pressed"]

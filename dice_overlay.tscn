@@ -2,15 +2,18 @@
 
 [ext_resource type="Script" uid="uid://b35at0asy7dbp" path="res://script/dice_overlay.gd" id="1_n2h3x"]
 [ext_resource type="Script" uid="uid://dexgvwd67et52" path="res://script/camera_3d.gd" id="2_girf1"]
+[ext_resource type="Texture2D" uid="uid://b6khjdplo3hv7" path="res://material/Classic/Classic_one.png" id="3_girf1"]
+[ext_resource type="Texture2D" uid="uid://n4vuwuusdb4s" path="res://material/Classic/Classic_two.png" id="4_pspv7"]
+[ext_resource type="Texture2D" uid="uid://dno3s3ipl6mv0" path="res://material/Classic/Classic_three.png" id="5_gqtdb"]
+[ext_resource type="Texture2D" uid="uid://bax7c6hmjlkhj" path="res://material/Classic/Classic_four.png" id="6_nc0bo"]
+[ext_resource type="Texture2D" uid="uid://3yui4eiaq5r3" path="res://material/Classic/Classic_five.png" id="7_ht2ip"]
+[ext_resource type="Texture2D" uid="uid://cwvrcnbthvpbk" path="res://material/Classic/Classic_six.png" id="8_4u1ni"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n2h3x"]
-albedo_color = Color(0.78431374, 0, 0, 1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_pspv7"]
+size = Vector3(0.3, 0.3, 0.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1t8qe"]
-material = SubResource("StandardMaterial3D_n2h3x")
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1t8qe"]
-points = PackedVector3Array(0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sggi3"]
+albedo_color = Color(1, 1, 0.972549, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_girf1"]
 transparency = 1
@@ -48,50 +51,100 @@ size = Vector2i(1153, 642)
 render_target_update_mode = 4
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=69536140]
-transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00356046, 0.00412637, 0.720713, -0.020013064)
+transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00356046, 0.00412637, 0.46948266, -0.020013064)
 script = ExtResource("2_girf1")
 
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22775757, 0)
 continuous_cd = true
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1432385653]
-transform = Transform3D(0.21, 0, 0, 0, 0.21, 0, 0, 0, 0.21, 0, 0.17954028, 0)
-mesh = SubResource("BoxMesh_1t8qe")
+[node name="Faces" type="Node3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1901031075]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, -1.4901161e-08, 0)
+
+[node name="Face1" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=2042794898]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.505, 0)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("3_girf1")
+
+[node name="Face2" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=1807466354]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -0.505, 0)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("4_pspv7")
+
+[node name="Face3" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=646586362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.505)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("5_gqtdb")
+
+[node name="Face4" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=747944638]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -0.505)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("6_nc0bo")
+
+[node name="Face5" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=481926703]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.505, 0, 0)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("7_ht2ip")
+
+[node name="Face6" type="Sprite3D" parent="SubViewportContainer/SubViewport/Dice/Faces" unique_id=1511417417]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.505, 0, 0)
+pixel_size = 0.001525
+shaded = true
+texture = ExtResource("8_4u1ni")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1723237600]
-transform = Transform3D(0.21, 0, 0, 0, 0.21, 0, 0, 0, 0.21, 0, 0.17954028, 0)
-shape = SubResource("ConvexPolygonShape3D_1t8qe")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17954028, 0)
+shape = SubResource("BoxShape3D_pspv7")
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=337560411]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_sggi3")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="SubViewportContainer/SubViewport/Dice/CSGCombiner3D" unique_id=453512882]
+
+[node name="CSGSphere3D" type="CSGSphere3D" parent="SubViewportContainer/SubViewport/Dice/CSGCombiner3D" unique_id=2120316200]
+operation = 1
+radius = 0.9
+radial_segments = 32
+rings = 32
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0428386, -0.1986084, 0.03189087)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6945992, -0.1986084, 0.03189087)
 material_override = SubResource("StandardMaterial3D_girf1")
 use_collision = true
 size = Vector3(0.043945313, 1.560791, 2.4682007)
 
 [node name="Wall2" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=229962620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0236402, -0.1986084, 0.04434204)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7452674, -0.1986084, 0.04434204)
 use_collision = true
 size = Vector3(0.043945313, 1.560791, 2.4432983)
 material = SubResource("StandardMaterial3D_1t8qe")
 
 [node name="Wall3" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=2124190467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, 1.2357483)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, 0.8886368)
 use_collision = true
 size = Vector3(4.058563, 1.560791, 0.06048584)
 material = SubResource("StandardMaterial3D_ixbpy")
 
 [node name="Wall4" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1716615930]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, -1.165761)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, -0.89101684)
 use_collision = true
 size = Vector3(4.058563, 1.560791, 0.06048584)
 material = SubResource("StandardMaterial3D_1eucn")
+
+[node name="Roof" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1702395335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022949219, 0.57263494, 0.053955078)
+visible = false
+use_collision = true
+size = Vector3(4.125, 0, 2.435791)
 
 [node name="Floor" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1883012960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011474609, -1.0124056, 0.026977539)
 use_collision = true
 size = Vector3(4.125, 0, 2.435791)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2131006485]
-transform = Transform3D(0.86804396, -0.4964864, 0.0010112098, -0.0035563118, -0.0041810623, 0.999985, -0.49647468, -0.8680345, -0.005395006, -0.15209162, 1.0433338, 0.004416406)
-shadow_enabled = true
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1717266454]

@@ -2,12 +2,17 @@
 
 [ext_resource type="Script" uid="uid://b35at0asy7dbp" path="res://script/dice_overlay.gd" id="1_n2h3x"]
 [ext_resource type="Script" uid="uid://dexgvwd67et52" path="res://script/camera_3d.gd" id="2_girf1"]
-[ext_resource type="Texture2D" uid="uid://b6khjdplo3hv7" path="res://material/Classic/Classic_one.png" id="3_girf1"]
-[ext_resource type="Texture2D" uid="uid://n4vuwuusdb4s" path="res://material/Classic/Classic_two.png" id="4_pspv7"]
-[ext_resource type="Texture2D" uid="uid://dno3s3ipl6mv0" path="res://material/Classic/Classic_three.png" id="5_gqtdb"]
-[ext_resource type="Texture2D" uid="uid://bax7c6hmjlkhj" path="res://material/Classic/Classic_four.png" id="6_nc0bo"]
-[ext_resource type="Texture2D" uid="uid://3yui4eiaq5r3" path="res://material/Classic/Classic_five.png" id="7_ht2ip"]
-[ext_resource type="Texture2D" uid="uid://cwvrcnbthvpbk" path="res://material/Classic/Classic_six.png" id="8_4u1ni"]
+[ext_resource type="AudioStream" uid="uid://bik7dwc1wjxxo" path="res://material/Audio/SFX/Dice/Classic_wallbang1.wav" id="2_ht2ip"]
+[ext_resource type="AudioStream" uid="uid://csgjjmb68oyrw" path="res://material/Audio/SFX/Dice/Classic_wallbang2.wav" id="3_4u1ni"]
+[ext_resource type="Texture2D" uid="uid://b6khjdplo3hv7" path="res://material/Sprites/Dice/Classic/Classic_one.png" id="3_girf1"]
+[ext_resource type="AudioStream" uid="uid://dv504yisb8nm0" path="res://material/Audio/SFX/Dice/Classic_wallbang3.wav" id="4_c5jdk"]
+[ext_resource type="Texture2D" uid="uid://n4vuwuusdb4s" path="res://material/Sprites/Dice/Classic/Classic_two.png" id="4_pspv7"]
+[ext_resource type="Texture2D" uid="uid://dno3s3ipl6mv0" path="res://material/Sprites/Dice/Classic/Classic_three.png" id="5_gqtdb"]
+[ext_resource type="Texture2D" uid="uid://bax7c6hmjlkhj" path="res://material/Sprites/Dice/Classic/Classic_four.png" id="6_nc0bo"]
+[ext_resource type="Texture2D" uid="uid://3yui4eiaq5r3" path="res://material/Sprites/Dice/Classic/Classic_five.png" id="7_ht2ip"]
+[ext_resource type="Texture2D" uid="uid://cwvrcnbthvpbk" path="res://material/Sprites/Dice/Classic/Classic_six.png" id="8_4u1ni"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pspv7"]
 size = Vector3(0.3, 0.3, 0.3)
@@ -31,6 +36,7 @@ anchors_preset = 0
 offset_right = 1153.0
 offset_bottom = 648.0
 script = ExtResource("1_n2h3x")
+impact_sounds = Array[AudioStream]([ExtResource("2_ht2ip"), ExtResource("3_4u1ni"), ExtResource("4_c5jdk")])
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1296577548]
 layout_mode = 0
@@ -55,6 +61,7 @@ transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00
 script = ExtResource("2_girf1")
 
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
+physics_material_override = SubResource("PhysicsMaterial_ht2ip")
 continuous_cd = true
 
 [node name="Faces" type="Node3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1901031075]
@@ -137,7 +144,7 @@ size = Vector3(4.058563, 1.560791, 0.06048584)
 material = SubResource("StandardMaterial3D_1eucn")
 
 [node name="Roof" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1702395335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022949219, 0.57263494, 0.053955078)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.023, 0.603, 0.054)
 visible = false
 use_collision = true
 size = Vector3(4.125, 0, 2.435791)
@@ -148,3 +155,5 @@ use_collision = true
 size = Vector3(4.125, 0, 2.435791)
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1717266454]
+
+[node name="ImpactAudio" type="AudioStreamPlayer" parent="." unique_id=1717046015]

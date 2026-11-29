@@ -21,6 +21,11 @@ var thrown_dice: RigidBody3D = null
 var grab_depth: float = 0.0
 var mouse_start_pos: Vector2 = Vector2.ZERO
 
+@onready var impact_audio: AudioStreamPlayer = $ImpactAudio
+@export var impact_sounds: Array[AudioStream] = []
+
+const AUDIO_COOLDOWN_MS: int = 60 # Chống rè âm thanh khi xúc xắc rung liên tục (60 mili-giây)
+var last_sound_time: int = 0
 # Ánh xạ chính xác tên 6 node Sprite3D trong node "Faces" với phần thưởng
 var face_rewards: Dictionary = {
 	"Face1": "Nghỉ ngơi 15 phút 🎮",
@@ -54,7 +59,8 @@ func _input(event: InputEvent) -> void:
 				grabbed_dice.linear_velocity = Vector3.ZERO
 				grabbed_dice.angular_velocity = Vector3.ZERO
 				
-				grab_depth = camera.global_position.distance_to(result.position) - 0.5
+				grab_depth = camera.global_position.distance_to(result.position) - 0.2
+			
 				
 		else: 
 			if is_dragging and grabbed_dice:
@@ -94,18 +100,46 @@ func _setup_dice_collision(dice: RigidBody3D) -> void:
 	if not dice.body_entered.is_connected(_on_dice_body_entered):
 		dice.body_entered.connect(_on_dice_body_entered.bind(dice))
 
+# ==========================================
+# 2. CẬP NHẬT HÀM XỬ LÝ VA CHẠM
+# ==========================================
 func _on_dice_body_entered(_body: Node, dice: RigidBody3D) -> void:
 	if is_dragging:
 		return
 		
 	var impact_speed = dice.linear_velocity.length()
 	if impact_speed >= MIN_IMPACT_SPEED:
+		# [TẦNG 1] Rung camera và bắn hạt
 		shake_strength = clamp(impact_speed * 0.025, 0.05, 0.3)
-		
 		if impact_particles:
 			impact_particles.global_position = dice.global_position
 			impact_particles.restart()
 			impact_particles.emitting = true
+			
+		# [TẦNG 2] Phát âm thanh va chạm động
+		_play_impact_sound(impact_speed)
+
+func _play_impact_sound(impact_speed: float) -> void:
+	if impact_sounds.is_empty() or impact_audio == null:
+		return
+		
+	# Chặn spam âm thanh nếu 2 cú va chạm cách nhau quá sát (< 60ms)
+	var current_time = Time.get_ticks_msec()
+	if current_time - last_sound_time < AUDIO_COOLDOWN_MS:
+		return
+	last_sound_time = current_time
+	
+	# 1. Chọn ngẫu nhiên 1 trong 3 file âm thanh
+	impact_audio.stream = impact_sounds.pick_random()
+	
+	# 2. Đổi nhẹ cao độ (Pitch) để mỗi cú đập nghe tự nhiên, không bị lặp máy móc
+	impact_audio.pitch_scale = randf_range(0.88, 1.15)
+	
+	# 3. Ánh xạ vận tốc va chạm sang âm lượng (đập nhẹ: -14 dB, đập mạnh >= 15: 0 dB)
+	var clamped_speed = clamp(impact_speed, MIN_IMPACT_SPEED, 15.0)
+	impact_audio.volume_db = remap(clamped_speed, MIN_IMPACT_SPEED, 15.0, -14.0, 0.0)
+	
+	impact_audio.play()
 
 func _process(delta: float) -> void:
 	if shake_strength > 0.005:

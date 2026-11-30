@@ -57,10 +57,11 @@ size = Vector2i(1153, 642)
 render_target_update_mode = 4
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=69536140]
-transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00356046, 0.00412637, 0.46948266, -0.020013064)
+transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00356046, 0.004, 1.084, -0.02)
 script = ExtResource("2_girf1")
 
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
+collision_layer = 2
 physics_material_override = SubResource("PhysicsMaterial_ht2ip")
 continuous_cd = true
 
@@ -104,7 +105,6 @@ shaded = true
 texture = ExtResource("8_4u1ni")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1723237600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17954028, 0)
 shape = SubResource("BoxShape3D_pspv7")
 
 [node name="CSGCombiner3D" type="CSGCombiner3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=337560411]
@@ -120,25 +120,25 @@ radial_segments = 32
 rings = 32
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6945992, -0.1986084, 0.03189087)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.695, 0, 0.032)
 material_override = SubResource("StandardMaterial3D_girf1")
 use_collision = true
 size = Vector3(0.043945313, 1.560791, 2.4682007)
 
 [node name="Wall2" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=229962620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7452674, -0.1986084, 0.04434204)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.745, 0, 0.044)
 use_collision = true
 size = Vector3(0.043945313, 1.560791, 2.4432983)
 material = SubResource("StandardMaterial3D_1t8qe")
 
 [node name="Wall3" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=2124190467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, 0.8886368)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, 0, 0.889)
 use_collision = true
 size = Vector3(4.058563, 1.560791, 0.06048584)
 material = SubResource("StandardMaterial3D_ixbpy")
 
 [node name="Wall4" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1716615930]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009093761, -0.1986084, -0.89101684)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, 0, -0.891)
 use_collision = true
 size = Vector3(4.058563, 1.560791, 0.06048584)
 material = SubResource("StandardMaterial3D_1eucn")
@@ -150,7 +150,7 @@ use_collision = true
 size = Vector3(4.125, 0, 2.435791)
 
 [node name="Floor" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1883012960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011474609, -1.0124056, 0.026977539)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011, -0.765, 0.027)
 use_collision = true
 size = Vector3(4.125, 0, 2.435791)
 

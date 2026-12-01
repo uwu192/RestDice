@@ -13,6 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://cwvrcnbthvpbk" path="res://material/Sprites/Dice/Classic/Classic_six.png" id="8_4u1ni"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
+friction = 0.09
+rough = true
+bounce = 0.72
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pspv7"]
 size = Vector3(0.3, 0.3, 0.3)
@@ -62,6 +65,7 @@ script = ExtResource("2_girf1")
 
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
 collision_layer = 2
+mass = 0.2
 physics_material_override = SubResource("PhysicsMaterial_ht2ip")
 continuous_cd = true
 

@@ -45,59 +45,62 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			mouse_start_pos = event.position
-			
-			var ray_origin = camera.project_ray_origin(mouse_start_pos)
-			var ray_normal = camera.project_ray_normal(mouse_start_pos)
-			var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_normal * 1000.0)
-			query.collision_mask = 2 # Bỏ qua tường/trần (Layer 1), chỉ bắt xúc xắc (Layer 2)
-			var result = camera.get_world_3d().direct_space_state.intersect_ray(query)
-			
-			if result and result.collider is RigidBody3D:
-				is_dragging = true
-				grabbed_dice = result.collider
-				_setup_dice_collision(grabbed_dice)
-				
-				grabbed_dice.sleeping = false
-				grabbed_dice.gravity_scale = 0.0
-				grabbed_dice.linear_velocity = Vector3.ZERO
-				grabbed_dice.angular_velocity = Vector3.ZERO
-				
-				grab_depth = camera.global_position.distance_to(result.position) - 0.1
-				# Khởi tạo ngay tọa độ đích lúc bấm chuột để tránh xúc xắc bị giật về gốc (0,0,0)
-				drag_target_pos = camera.project_position(mouse_start_pos, grab_depth)
-				
-		else: 
-			if is_dragging and grabbed_dice:
-				var mouse_end_pos = event.position
-				var swipe_vector = mouse_end_pos - mouse_start_pos
-				
-				if swipe_vector.length() >= MIN_SWIPE_LENGTH:
-					is_thrown = true
-					thrown_dice = grabbed_dice
-					thrown_dice.gravity_scale = 1.0
-					
-					var throw_force = Vector3(swipe_vector.x, -swipe_vector.y, 0) * THROW_FORCE_MULTIPLIER
-					thrown_dice.apply_central_impulse(throw_force)
-					
-					var random_torque = Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20))
-					thrown_dice.apply_torque(random_torque)
-					
-					emit_signal("roll_consumed")
-				else:
-					grabbed_dice.gravity_scale = 1.0
-					
-				is_dragging = false
-				grabbed_dice = null
+			_try_grab_dice(event.position)
+		elif is_dragging and grabbed_dice:
+			_release_dice(event.position)
+	elif event is InputEventMouseMotion and is_dragging and grabbed_dice:
+		_drag_dice(event)
 
-	elif event is InputEventMouseMotion:
-		if is_dragging and grabbed_dice:
-			var mouse_pos = event.position
-			drag_target_pos = camera.project_position(mouse_pos, grab_depth)
-			
-			grabbed_dice.angular_velocity.x = event.relative.y * ROTATION_SENSITIVITY
-			grabbed_dice.angular_velocity.y = event.relative.x * ROTATION_SENSITIVITY
-			grabbed_dice.angular_velocity.z = 0.0 
+func _try_grab_dice(mouse_pos: Vector2) -> void:
+	mouse_start_pos = mouse_pos
+	
+	var ray_origin = camera.project_ray_origin(mouse_start_pos)
+	var ray_normal = camera.project_ray_normal(mouse_start_pos)
+	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_normal * 1000.0)
+	query.collision_mask = 2 # Bỏ qua tường/trần (Layer 1), chỉ bắt xúc xắc (Layer 2)
+	var result = camera.get_world_3d().direct_space_state.intersect_ray(query)
+	
+	if result and result.collider is RigidBody3D:
+		is_dragging = true
+		grabbed_dice = result.collider
+		_setup_dice_collision(grabbed_dice)
+		
+		grabbed_dice.sleeping = false
+		grabbed_dice.gravity_scale = 0.0
+		grabbed_dice.linear_velocity = Vector3.ZERO
+		grabbed_dice.angular_velocity = Vector3.ZERO
+		
+		grab_depth = camera.global_position.distance_to(result.position) - 0.1
+		# Khởi tạo ngay tọa độ đích lúc bấm chuột để tránh xúc xắc bị giật về gốc (0,0,0)
+		drag_target_pos = camera.project_position(mouse_start_pos, grab_depth)
+
+func _release_dice(mouse_end_pos: Vector2) -> void:
+	var swipe_vector = mouse_end_pos - mouse_start_pos
+	
+	if swipe_vector.length() >= MIN_SWIPE_LENGTH:
+		is_thrown = true
+		thrown_dice = grabbed_dice
+		thrown_dice.gravity_scale = 1.0
+		
+		var throw_force = Vector3(swipe_vector.x, -swipe_vector.y, 0) * THROW_FORCE_MULTIPLIER
+		thrown_dice.apply_central_impulse(throw_force)
+		
+		var random_torque = Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20))
+		thrown_dice.apply_torque(random_torque)
+		
+		emit_signal("roll_consumed")
+	else:
+		grabbed_dice.gravity_scale = 1.0
+		
+	is_dragging = false
+	grabbed_dice = null
+
+func _drag_dice(event: InputEventMouseMotion) -> void:
+	drag_target_pos = camera.project_position(event.position, grab_depth)
+	
+	grabbed_dice.angular_velocity.x = event.relative.y * ROTATION_SENSITIVITY
+	grabbed_dice.angular_velocity.y = event.relative.x * ROTATION_SENSITIVITY
+	grabbed_dice.angular_velocity.z = 0.0
 
 func _setup_dice_collision(dice: RigidBody3D) -> void:
 	dice.contact_monitor = true

@@ -12,7 +12,6 @@ var roll: Dictionary = {
 	"3": 0
 }
 var gold: float = 0.0
-var roll_type: String = ""
 
 const DICE_OVERLAY_SCENE = preload("res://dice_overlay.tscn")
 
@@ -31,7 +30,6 @@ func _ready() -> void:
 
 func _buy(type: String, current_button: Button) -> void:
 	var cost = REWARD_COSTS[type]
-	roll_type = type
 	current_button.text = "Đang kiểm tra ví..."
 	_turn_off_all_buttons(true)
 	
@@ -129,6 +127,5 @@ func _start_roll_scene(selected_type: String) -> void:
 		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward)
 		# Sau này bạn có thể gọi một UI Popup hiện phần thưởng ở đây
 	)
-	$SaveManager.load_roll_data()
 	
 	add_child(dice_instance)

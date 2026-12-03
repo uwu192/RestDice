@@ -10,9 +10,11 @@ signal roll_finished(reward_name: String)
 @export var impact_sounds: Array[AudioStream] = []
 
 const ROTATION_SENSITIVITY: float = 0.05
-const MIN_SWIPE_LENGTH: float = 150.0
-const THROW_FORCE_MULTIPLIER: float = 0.08
+const MIN_THROW_SPEED: float = 500.0      # Tốc độ vung chuột tối thiểu (pixel/giây) để tính là ném
+const THROW_FORCE_MULTIPLIER: float = 1.2 # Hệ số nhân lực ném theo vận tốc 3D lúc thả
+const MAX_THROW_SPEED: float = 25.0       # Giới hạn tốc độ ném tối đa chống văng quá đà
 const DRAG_SPEED: float = 20.0
+const VELOCITY_SMOOTHING: float = 18.0    # Tốc độ làm mượt (tự giảm về 0 khi dừng tay)
 
 const MIN_IMPACT_SPEED: float = 2.0
 const SHAKE_DECAY: float = 15.0
@@ -26,8 +28,12 @@ var is_thrown: bool = false
 var grabbed_dice: RigidBody3D = null
 var thrown_dice: RigidBody3D = null
 var grab_depth: float = 0.0
-var mouse_start_pos: Vector2 = Vector2.ZERO
 var drag_target_pos: Vector3 = Vector3.ZERO
+var prev_drag_target_pos: Vector3 = Vector3.ZERO
+
+var frame_mouse_delta: Vector2 = Vector2.ZERO
+var mouse_velocity: Vector2 = Vector2.ZERO
+var drag_velocity: Vector3 = Vector3.ZERO
 
 # Ánh xạ chính xác tên 6 node Sprite3D trong node "Faces" với phần thưởng
 var face_rewards: Dictionary = {
@@ -47,15 +53,13 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			_try_grab_dice(event.position)
 		elif is_dragging and grabbed_dice:
-			_release_dice(event.position)
+			_release_dice()
 	elif event is InputEventMouseMotion and is_dragging and grabbed_dice:
 		_drag_dice(event)
 
 func _try_grab_dice(mouse_pos: Vector2) -> void:
-	mouse_start_pos = mouse_pos
-	
-	var ray_origin = camera.project_ray_origin(mouse_start_pos)
-	var ray_normal = camera.project_ray_normal(mouse_start_pos)
+	var ray_origin = camera.project_ray_origin(mouse_pos)
+	var ray_normal = camera.project_ray_normal(mouse_pos)
 	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_normal * 1000.0)
 	query.collision_mask = 2 # Bỏ qua tường/trần (Layer 1), chỉ bắt xúc xắc (Layer 2)
 	var result = camera.get_world_3d().direct_space_state.intersect_ray(query)
@@ -71,25 +75,32 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		grabbed_dice.angular_velocity = Vector3.ZERO
 		
 		grab_depth = camera.global_position.distance_to(result.position) - 0.1
-		# Khởi tạo ngay tọa độ đích lúc bấm chuột để tránh xúc xắc bị giật về gốc (0,0,0)
-		drag_target_pos = camera.project_position(mouse_start_pos, grab_depth)
+		drag_target_pos = camera.project_position(mouse_pos, grab_depth)
+		prev_drag_target_pos = drag_target_pos
+		
+		# Reset toàn bộ vận tốc đo được khi mới gắp
+		frame_mouse_delta = Vector2.ZERO
+		mouse_velocity = Vector2.ZERO
+		drag_velocity = Vector3.ZERO
 
-func _release_dice(mouse_end_pos: Vector2) -> void:
-	var swipe_vector = mouse_end_pos - mouse_start_pos
-	
-	if swipe_vector.length() >= MIN_SWIPE_LENGTH:
+func _release_dice() -> void:
+	# Chỉ kích hoạt ném khi tốc độ vung chuột TẠI ĐÚNG LÚC THẢ đạt ngưỡng
+	if mouse_velocity.length() >= MIN_THROW_SPEED:
 		is_thrown = true
 		thrown_dice = grabbed_dice
 		thrown_dice.gravity_scale = 1.0
 		
-		var throw_force = Vector3(swipe_vector.x, -swipe_vector.y, 0) * THROW_FORCE_MULTIPLIER
-		thrown_dice.apply_central_impulse(throw_force)
+		# Ném theo đúng hướng và lực vung tay 3D thực tế
+		thrown_dice.linear_velocity = (drag_velocity * THROW_FORCE_MULTIPLIER).limit_length(MAX_THROW_SPEED)
 		
 		var random_torque = Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20))
 		thrown_dice.apply_torque(random_torque)
 		
 		emit_signal("roll_consumed")
 	else:
+		# Thả nhẹ: triệt tiêu vận tốc kéo để xúc xắc rơi thẳng xuống tại chỗ
+		grabbed_dice.linear_velocity = Vector3.ZERO
+		grabbed_dice.angular_velocity = Vector3.ZERO
 		grabbed_dice.gravity_scale = 1.0
 		
 	is_dragging = false
@@ -97,6 +108,7 @@ func _release_dice(mouse_end_pos: Vector2) -> void:
 
 func _drag_dice(event: InputEventMouseMotion) -> void:
 	drag_target_pos = camera.project_position(event.position, grab_depth)
+	frame_mouse_delta += event.relative
 	
 	grabbed_dice.angular_velocity.x = event.relative.y * ROTATION_SENSITIVITY
 	grabbed_dice.angular_velocity.y = event.relative.x * ROTATION_SENSITIVITY
@@ -148,14 +160,25 @@ func _process(delta: float) -> void:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_thrown and thrown_dice != null:
 		if thrown_dice.sleeping:
 			_on_dice_stopped()
 			
 	if is_dragging and grabbed_dice != null:
+		# 1. Kéo xúc xắc bằng vận tốc vật lý
 		var direction = drag_target_pos - grabbed_dice.global_position
 		grabbed_dice.linear_velocity = direction * DRAG_SPEED
+		
+		# 2. Cập nhật vận tốc vung tức thời (tự tụt về 0 nếu giữ yên chuột)
+		var weight = min(delta * VELOCITY_SMOOTHING, 1.0)
+		var instant_mouse_vel = frame_mouse_delta / delta
+		mouse_velocity = mouse_velocity.lerp(instant_mouse_vel, weight)
+		frame_mouse_delta = Vector2.ZERO
+		
+		var instant_drag_vel = (drag_target_pos - prev_drag_target_pos) / delta
+		drag_velocity = drag_velocity.lerp(instant_drag_vel, weight)
+		prev_drag_target_pos = drag_target_pos
 
 func _get_top_face_name(dice: RigidBody3D) -> String:
 	var faces_node = dice.get_node_or_null("Faces")

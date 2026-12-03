@@ -6,3 +6,6 @@
 
 # Export templates
 *.cache
+
+# Sensitive information
+secrets.cfg

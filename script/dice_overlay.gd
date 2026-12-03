@@ -16,9 +16,9 @@ const MAX_THROW_SPEED: float = 25.0       # Giới hạn tốc độ ném tối 
 const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0    # Tốc độ làm mượt (tự giảm về 0 khi dừng tay)
 
-const MIN_IMPACT_SPEED: float = 2.0
+const MIN_IMPACT_SPEED: float = 1.2
 const SHAKE_DECAY: float = 15.0
-const AUDIO_COOLDOWN_MS: int = 60
+const AUDIO_COOLDOWN_MS: int = 30
 
 var shake_strength: float = 0.0
 var last_sound_time: int = 0
@@ -74,7 +74,7 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		grabbed_dice.linear_velocity = Vector3.ZERO
 		grabbed_dice.angular_velocity = Vector3.ZERO
 		
-		grab_depth = camera.global_position.distance_to(result.position) - 0.1
+		grab_depth = camera.global_position.distance_to(result.position) - 0.5
 		drag_target_pos = camera.project_position(mouse_pos, grab_depth)
 		prev_drag_target_pos = drag_target_pos
 		

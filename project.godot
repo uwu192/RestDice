@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="DiceRoll"
-run/main_scene="uid://bb8ccv61jj5ag"
+run/main_scene="uid://d4ml08wrr0d3"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -22,7 +22,7 @@ _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray()
 
 [physics]
 

@@ -13,6 +13,8 @@ var API_HEADERS: PackedStringArray = [
 	"Content-Type: application/json"
 ]
 
+
+
 func _init() -> void:
 	_read_api_from_folder()
 

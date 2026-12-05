@@ -113,6 +113,7 @@ func _start_roll_scene(selected_type: String) -> void:
 	
 	var dice_instance = DICE_OVERLAY_SCENE.instantiate()
 	dice_instance.set_anchors_preset(PRESET_FULL_RECT)
+	dice_instance.set_dice_type(selected_type)
 	
 	# LẮNG NGHE TÍN HIỆU: Chỉ trừ lượt khi người chơi thực sự vung tay ném (Pha 4)
 	dice_instance.roll_consumed.connect(func():

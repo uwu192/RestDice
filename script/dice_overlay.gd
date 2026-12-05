@@ -35,15 +35,50 @@ var frame_mouse_delta: Vector2 = Vector2.ZERO
 var mouse_velocity: Vector2 = Vector2.ZERO
 var drag_velocity: Vector3 = Vector3.ZERO
 
-# Ánh xạ chính xác tên 6 node Sprite3D trong node "Faces" với phần thưởng
-var face_rewards: Dictionary = {
-	"Face1": "Nghỉ ngơi 15 phút 🎮",
-	"Face2": "Bỏ qua 1 set Calisthenics 💪",
-	"Face3": "Uống 1 ly sinh tố 🥤",
-	"Face4": "Nghe nhạc Chill 30 phút 🎧",
-	"Face5": "Được ngủ nướng thêm 10 phút 🛏️",
-	"Face6": "Jackpot: Thư giãn tự do 30 phút 🏆"
+# 1. Xúc xắc Đồng — Nghỉ Pomodoro (Khóa cứng 12 phút)
+var dice1_rewards: Dictionary = {
+	"Face1": "💀 Xịt — Mất lượt: Đứng dậy uống nước, vươn vai và hít thở sâu 3 phút rồi quay lại làm việc.",
+	"Face2": "⚪ Thường — Vé Nạp Nhanh (12p): Pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ.",
+	"Face3": "⚪ Thường — Vé Thư Giãn (12p): Đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ.",
+	"Face4": "⚪ Thường — Vé Nội Dung Ngắn (12p): Đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts).",
+	"Face5": "⚪ Thường — Vé Hồi Sức (12–15p): 12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap (ưu tiên thêm 3p để kịp vào giấc).",
+	"Face6": "🌟 Jackpot — Vé Mini-Game VIP: 20 phút chơi Liên Quân (đấu nhanh) hoặc Roblox + Tặng 1 lượt lăn Xúc xắc Đồng miễn phí (cất kho dùng cho phiên sau)."
 }
+
+# 2. Xúc xắc Bạc — Nghỉ giữa Block (Khóa cứng 60 phút)
+var dice2_rewards: Dictionary = {
+	"Face1": "💀 Xịt — Vé Nghỉ Nhạt: 20 phút nằm nghỉ hoàn toàn không chạm điện thoại (hoặc hoàn lại 30% số xu).",
+	"Face2": "⚪ Thường — Vé Đối Kháng (~60p): Tính theo số trận tương đương 1 tiếng để tránh AFK (1 trận Liên Minh dài, hoặc 2 trận Valorant Swiftplay / Liên Quân / Identity V).",
+	"Face3": "⚪ Thường — Vé Thế Giới Mở (60p): Tự do sinh tồn hoặc sáng tạo trong Minecraft hoặc Roblox.",
+	"Face4": "⚪ Thường — Vé Chill Trong Nhà (60p): Cày Anime / Series phim (tầm 2–3 tập) HOẶC cày YouTube / Đánh đàn / Ngủ trưa.",
+	"Face5": "⚪ Thường — Vé Đổi Gió (60p): Đi dạo công viên / ngồi quán cà phê gần nhà HOẶC tắm nước nóng nghe nhạc chill rồi thả lỏng.",
+	"Face6": "🌟 Jackpot — Vé Double Block: 90 phút tự chọn bất kỳ hoạt động nào ở trên + 1 ly nước/món ăn vặt yêu thích (có thể đổi món ăn vặt lấy 1 lượt lăn Xúc xắc Đồng miễn phí)."
+}
+
+# 3. Xúc xắc Vàng — Xả hơi cuối tuần (Trọn buổi tối)
+var dice3_rewards: Dictionary = {
+	"Face1": "💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.",
+	"Face2": "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.",
+	"Face3": "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.",
+	"Face4": "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.",
+	"Face5": "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.",
+	"Face6": "🌟 Jackpot — Vé Đế Vương (VIP): Trọn buổi tối tự do kết hợp mọi hoạt động muốn làm + Bơm 50k–100k vào \"Quỹ Đen\" (mua game/nạp skin/nâng cấp đồ) + Miễn 1 ngày Dailies trên Habitica (không áp dụng miễn Dailies 2 tuần liên tiếp)."
+}
+
+# Ánh xạ chính xác tên 6 node Sprite3D trong node "Faces" với phần thưởng đang chọn
+var face_rewards: Dictionary = dice1_rewards
+
+func set_dice_type(dice_type: String) -> void:
+	match dice_type:
+		"1", "Dice1":
+			face_rewards = dice1_rewards
+		"2", "Dice2":
+			face_rewards = dice2_rewards
+		"3", "Dice3":
+			face_rewards = dice3_rewards
+		_:
+			push_warning("Loại xúc xắc không hợp lệ: " + dice_type)
+			face_rewards = dice1_rewards
 
 func _input(event: InputEvent) -> void:
 	if is_thrown:

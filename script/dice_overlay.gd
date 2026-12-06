@@ -14,17 +14,15 @@ signal roll_finished(reward_name: String)
 @export var tier_1_config: DiceConfig
 @export var tier_2_config: DiceConfig
 @export var tier_3_config: DiceConfig
-## Tự động cân chỉnh pixel_size để ảnh mới luôn vừa khít mặt xúc xắc như ảnh gốc
-@export var auto_fit_sprite_size: bool = true
 
-const ROTATION_SENSITIVITY: float = 0.05
+const ROTATION_SENSITIVITY: float = 0.1
 const MIN_THROW_SPEED: float = 500.0
 const THROW_FORCE_MULTIPLIER: float = 1.2
 const MAX_THROW_SPEED: float = 25.0
 const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0
 
-const MIN_IMPACT_SPEED: float = 2.0
+const MIN_IMPACT_SPEED: float = 1.0
 const SHAKE_DECAY: float = 15.0
 const AUDIO_COOLDOWN_MS: int = 60
 
@@ -41,7 +39,6 @@ const DEFAULT_FACE_REWARDS: Dictionary = {
 var current_dice_type: String = "1"
 var active_dice: RigidBody3D = null
 var active_face_rewards: Dictionary = DEFAULT_FACE_REWARDS.duplicate()
-var base_face_world_widths: Dictionary = {}
 
 var shake_strength: float = 0.0
 var last_sound_time: int = 0
@@ -62,7 +59,6 @@ func _ready() -> void:
 	active_dice = _find_dice_node()
 	if active_dice:
 		_setup_dice_collision(active_dice)
-		_cache_initial_face_sizes(active_dice)
 	else:
 		push_warning("Không tìm thấy RigidBody3D xúc xắc trong SubViewport!")
 
@@ -83,15 +79,6 @@ func _find_dice_node() -> RigidBody3D:
 			return child
 	return null
 
-func _cache_initial_face_sizes(dice: RigidBody3D) -> void:
-	var faces_node = dice.get_node_or_null("Faces")
-	if faces_node == null:
-		return
-	for face in faces_node.get_children():
-		if face is Sprite3D and face.texture != null:
-			var max_dim := float(max(face.texture.get_width(), face.texture.get_height()))
-			base_face_world_widths[face.name] = max_dim * face.pixel_size
-
 func _get_config_for_type(type: String) -> DiceConfig:
 	match type:
 		"1":
@@ -102,6 +89,25 @@ func _get_config_for_type(type: String) -> DiceConfig:
 			return tier_3_config
 		_:
 			return tier_1_config
+
+func _find_dice_mesh(dice: RigidBody3D) -> MeshInstance3D:
+	# Tìm sâu vào cả scene con của file dice.glb mà không cần "Make Local"
+	var meshes := dice.find_children("*", "MeshInstance3D", true, false)
+	if not meshes.is_empty():
+		return meshes[0] as MeshInstance3D
+	return null
+
+func _find_surface_index_by_name(mesh: Mesh, target_name: String) -> int:
+	var target_lower := target_name.to_lower()
+	for idx in range(mesh.get_surface_count()):
+		# 1. Kiểm tra tên Surface (Godot 4 tự lấy tên Material từ Blender .glb)
+		if mesh.surface_get_name(idx).to_lower() == target_lower:
+			return idx
+		# 2. Dự phòng: kiểm tra tên Resource của Material gốc
+		var base_mat := mesh.surface_get_material(idx)
+		if base_mat and base_mat.resource_name.to_lower() == target_lower:
+			return idx
+	return -1
 
 func _apply_dice_config(type: String) -> void:
 	active_face_rewards = DEFAULT_FACE_REWARDS.duplicate()
@@ -122,38 +128,32 @@ func _apply_dice_config(type: String) -> void:
 	if active_dice == null:
 		return
 
-	# 2. Thay 6 texture lên các Sprite3D từ Face1 đến Face6
-	var faces_node = active_dice.get_node_or_null("Faces")
-	if faces_node == null:
-		push_warning("Không tìm thấy node 'Faces' làm con của xúc xắc!")
+	var dice_mesh := _find_dice_mesh(active_dice)
+	if dice_mesh == null or dice_mesh.mesh == null:
+		push_warning("Không tìm thấy MeshInstance3D bên trong xúc xắc!")
 		return
 
+	# 2. Gán từng ảnh lên đúng Surface Material từ Face1 đến Face6
+	var tint_color: Color = config.body_color if config.override_body_color else Color.WHITE
 	for i in range(min(config.face_textures.size(), 6)):
 		var new_tex: Texture2D = config.face_textures[i]
 		if new_tex == null:
 			continue
 
 		var face_name := "Face" + str(i + 1)
-		var face_sprite = faces_node.get_node_or_null(face_name)
-		if face_sprite is Sprite3D:
-			face_sprite.texture = new_tex
-			if auto_fit_sprite_size and base_face_world_widths.has(face_name):
-				var new_max_dim := float(max(new_tex.get_width(), new_tex.get_height()))
-				if new_max_dim > 0.0:
-					face_sprite.pixel_size = base_face_world_widths[face_name] / new_max_dim
-		else:
-			push_warning("Không tìm thấy Sprite3D tên '%s' trong node 'Faces'." % face_name)
+		var surface_idx := _find_surface_index_by_name(dice_mesh.mesh, face_name)
+		if surface_idx == -1:
+			# Nếu quên đặt tên Material trong Blender thì lùi về đúng thứ tự slot 0..5
+			surface_idx = i
 
-	# 3. (Tùy chọn) Đổi màu thân khối xúc xắc
-	if config.override_body_color:
-		_apply_dice_body_color(active_dice, config.body_color)
-
-func _apply_dice_body_color(dice: RigidBody3D, color: Color) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	for child in dice.get_children():
-		if child is CSGShape3D or child is MeshInstance3D:
-			child.material_override = mat
+		if surface_idx < dice_mesh.mesh.get_surface_count():
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = new_tex
+			mat.albedo_color = tint_color
+			# Tạo độ bóng nhẹ cho bề mặt nhựa/acrylic để các góc bo bắt sáng đẹp hơn
+			mat.roughness = 0.32
+			mat.metallic = 0.05
+			dice_mesh.set_surface_override_material(surface_idx, mat)
 
 func _input(event: InputEvent) -> void:
 	if is_thrown:
@@ -184,7 +184,7 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		grabbed_dice.linear_velocity = Vector3.ZERO
 		grabbed_dice.angular_velocity = Vector3.ZERO
 
-		grab_depth = camera.global_position.distance_to(result.position) - 0.1
+		grab_depth = camera.global_position.distance_to(result.position) - 0.5
 		drag_target_pos = camera.project_position(mouse_pos, grab_depth)
 		prev_drag_target_pos = drag_target_pos
 

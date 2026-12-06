@@ -15,7 +15,7 @@ signal roll_finished(reward_name: String)
 @export var tier_2_config: DiceConfig
 @export var tier_3_config: DiceConfig
 
-const ROTATION_SENSITIVITY: float = 0.1
+const ROTATION_SENSITIVITY: float = 0.3
 const MIN_THROW_SPEED: float = 500.0
 const THROW_FORCE_MULTIPLIER: float = 1.2
 const MAX_THROW_SPEED: float = 25.0
@@ -23,6 +23,7 @@ const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0
 
 const MIN_IMPACT_SPEED: float = 1
+const ANGULAR_IMPACT_WEIGHT: float = 0.2 
 const SHAKE_DECAY: float = 15.0
 const AUDIO_COOLDOWN_MS: int = 60
 
@@ -55,10 +56,16 @@ var frame_mouse_delta: Vector2 = Vector2.ZERO
 var mouse_velocity: Vector2 = Vector2.ZERO
 var drag_velocity: Vector3 = Vector3.ZERO
 
+# Lưu vận tốc frame trước để tính xung lực va chạm ở cả góc, cạnh và mặt
+var prev_linear_velocity: Vector3 = Vector3.ZERO
+var prev_angular_velocity: Vector3 = Vector3.ZERO
+
 func _ready() -> void:
 	active_dice = _find_dice_node()
 	if active_dice:
 		_setup_dice_collision(active_dice)
+		prev_linear_velocity = active_dice.linear_velocity
+		prev_angular_velocity = active_dice.angular_velocity
 	else:
 		push_warning("Không tìm thấy RigidBody3D xúc xắc trong SubViewport!")
 
@@ -177,12 +184,15 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 	if result and result.collider is RigidBody3D:
 		is_dragging = true
 		grabbed_dice = result.collider
+		active_dice = grabbed_dice
 		_setup_dice_collision(grabbed_dice)
 
 		grabbed_dice.sleeping = false
 		grabbed_dice.gravity_scale = 0.0
 		grabbed_dice.linear_velocity = Vector3.ZERO
 		grabbed_dice.angular_velocity = Vector3.ZERO
+		prev_linear_velocity = Vector3.ZERO
+		prev_angular_velocity = Vector3.ZERO
 
 		grab_depth = camera.global_position.distance_to(result.position) - 0.5
 		drag_target_pos = camera.project_position(mouse_pos, grab_depth)
@@ -203,11 +213,16 @@ func _release_dice() -> void:
 		var random_torque = Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20))
 		thrown_dice.apply_torque(random_torque)
 
+		prev_linear_velocity = thrown_dice.linear_velocity
+		prev_angular_velocity = thrown_dice.angular_velocity
+
 		emit_signal("roll_consumed")
 	else:
 		grabbed_dice.linear_velocity = Vector3.ZERO
 		grabbed_dice.angular_velocity = Vector3.ZERO
 		grabbed_dice.gravity_scale = 1.0
+		prev_linear_velocity = Vector3.ZERO
+		prev_angular_velocity = Vector3.ZERO
 
 	is_dragging = false
 	grabbed_dice = null
@@ -222,7 +237,7 @@ func _drag_dice(event: InputEventMouseMotion) -> void:
 
 func _setup_dice_collision(dice: RigidBody3D) -> void:
 	dice.contact_monitor = true
-	dice.max_contacts_reported = 4
+	dice.max_contacts_reported = 8
 	if not dice.body_entered.is_connected(_on_dice_body_entered):
 		dice.body_entered.connect(_on_dice_body_entered.bind(dice))
 
@@ -230,24 +245,33 @@ func _on_dice_body_entered(_body: Node, dice: RigidBody3D) -> void:
 	if is_dragging:
 		return
 
-	var impact_speed = dice.linear_velocity.length()
-	if impact_speed >= MIN_IMPACT_SPEED:
-		shake_strength = clamp(impact_speed * 0.025, 0.05, 0.3)
-		if impact_particles:
-			impact_particles.global_position = dice.global_position
-			impact_particles.restart()
-			impact_particles.emitting = true
+	# Dùng vận tốc lớn hơn giữa trước và sau va chạm để không bị hụt tiếng ở cú nảy nhanh
+	var impact_speed: float = max(
+		dice.linear_velocity.length(),
+		prev_linear_velocity.length()
+	)
+	_trigger_impact_feedback(dice, impact_speed)
 
-		_play_impact_sound(impact_speed)
+func _trigger_impact_feedback(dice: RigidBody3D, impact_speed: float) -> void:
+	if impact_speed < MIN_IMPACT_SPEED:
+		return
+
+	var current_time := Time.get_ticks_msec()
+	if current_time - last_sound_time < AUDIO_COOLDOWN_MS:
+		return
+	last_sound_time = current_time
+
+	shake_strength = clamp(impact_speed * 0.025, 0.05, 0.3)
+	if impact_particles:
+		impact_particles.global_position = dice.global_position
+		impact_particles.restart()
+		impact_particles.emitting = true
+
+	_play_impact_sound(impact_speed)
 
 func _play_impact_sound(impact_speed: float) -> void:
 	if impact_sounds.is_empty() or impact_audio == null:
 		return
-
-	var current_time = Time.get_ticks_msec()
-	if current_time - last_sound_time < AUDIO_COOLDOWN_MS:
-		return
-	last_sound_time = current_time
 
 	impact_audio.stream = impact_sounds.pick_random()
 	impact_audio.pitch_scale = randf_range(0.88, 1.15)
@@ -283,6 +307,16 @@ func _physics_process(delta: float) -> void:
 		var instant_drag_vel = (drag_target_pos - prev_drag_target_pos) / delta
 		drag_velocity = drag_velocity.lerp(instant_drag_vel, weight)
 		prev_drag_target_pos = drag_target_pos
+	elif active_dice != null and not active_dice.sleeping:
+		# Bắt mọi cú đập góc/cạnh hoặc lật mặt khi xúc xắc vẫn đang tiếp xúc sàn/tường
+		if not active_dice.get_colliding_bodies().is_empty():
+			var linear_delta: float = (active_dice.linear_velocity - prev_linear_velocity).length()
+			var angular_delta: float = (active_dice.angular_velocity - prev_angular_velocity).length() * ANGULAR_IMPACT_WEIGHT
+			var total_impact: float = linear_delta + angular_delta
+			_trigger_impact_feedback(active_dice, total_impact)
+
+		prev_linear_velocity = active_dice.linear_velocity
+		prev_angular_velocity = active_dice.angular_velocity
 
 func _get_top_face_name(dice: RigidBody3D) -> String:
 	var faces_node = dice.get_node_or_null("Faces")

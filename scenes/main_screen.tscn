@@ -1,8 +1,29 @@
 [gd_scene format=3 uid="uid://bb8ccv61jj5ag"]
 
 [ext_resource type="Script" uid="uid://rh8raxne8dbp" path="res://script/main_screen.gd" id="1_aum10"]
+[ext_resource type="AudioStream" uid="uid://52bks0uun61u" path="res://material/Audio/SFX/Win/Normal_Win_1.mp3" id="2_a46j4"]
 [ext_resource type="Script" uid="uid://dwwpifj10sx88" path="res://script/save_manager.gd" id="2_lushf"]
+[ext_resource type="AudioStream" uid="uid://cja72mmskjuuu" path="res://material/Audio/SFX/Win/JackPot_Win_1.mp3" id="3_23dc1"]
 [ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_w87pm"]
+[ext_resource type="AudioStream" path="res://material/Audio/SFX/Win/win1_sfx.mp3" id="4_lushf"]
+
+[sub_resource type="Gradient" id="Gradient_lushf"]
+offsets = PackedFloat32Array(0, 0.018292682, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.5914634, 0.5914634, 0.5914634, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_w87pm"]
+gradient = SubResource("Gradient_lushf")
+width = 12
+height = 6
+
+[sub_resource type="Gradient" id="Gradient_a46j4"]
+offsets = PackedFloat32Array(0, 0.825, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.825, 0.825, 0.825, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_23dc1"]
+offsets = PackedFloat32Array(0, 0.19375, 0.5, 0.71875, 1)
+colors = PackedColorArray(1, 0.81960785, 0.4, 1, 0.06666667, 0.5411765, 0.69803923, 1, 0.023529412, 0.8392157, 0.627451, 1, 1, 1, 1, 1, 0.9372549, 0.2784314, 0.43529412, 1)
+metadata/_snap_count = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aum10"]
 bg_color = Color(0.11764706, 0.13333334, 0.1882353, 1)
@@ -30,6 +51,8 @@ offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_aum10")
+normal_reward_sound = ExtResource("2_a46j4")
+jackpot_reward_sound = ExtResource("3_23dc1")
 
 [node name="Label" type="Label" parent="." unique_id=575047567]
 layout_mode = 0
@@ -189,7 +212,6 @@ text = "<- Menu/ Edit API"
 
 [node name="RewardPopupOverlay" type="ColorRect" parent="." unique_id=981060015]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -197,6 +219,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.75000006)
+
+[node name="ConfettiParticles" type="CPUParticles2D" parent="RewardPopupOverlay" unique_id=1977438709]
+unique_name_in_owner = true
+emitting = false
+amount = 75
+texture = SubResource("GradientTexture2D_w87pm")
+lifetime = 1.8
+one_shot = true
+explosiveness = 0.95
+emission_shape = 1
+emission_sphere_radius = 25.0
+direction = Vector2(0, -1)
+spread = 140.0
+gravity = Vector2(0, 500)
+initial_velocity_min = 300.0
+initial_velocity_max = 550.0
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+damping_min = 80.0
+damping_max = 140.0
+angle_max = 360.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+color_ramp = SubResource("Gradient_a46j4")
+color_initial_ramp = SubResource("Gradient_23dc1")
 
 [node name="CenterContainer" type="CenterContainer" parent="RewardPopupOverlay" unique_id=404899968]
 layout_mode = 1
@@ -225,6 +272,7 @@ theme_override_constants/separation = 18
 alignment = 1
 
 [node name="PopupHeaderLabel" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer" unique_id=1139819636]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
 theme_override_font_sizes/font_size = 18
@@ -245,6 +293,10 @@ custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Nhận thưởng!"
+
+[node name="RewardAudio" type="AudioStreamPlayer" parent="." unique_id=1043338578]
+unique_name_in_owner = true
+stream = ExtResource("4_lushf")
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]

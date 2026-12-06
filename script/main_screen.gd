@@ -17,7 +17,14 @@ var username: String = "Đang tải..."
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 
-@onready var save_manager: Node = $SaveManager
+# Cấu hình nhanh âm thanh và màu sắc ngay ngoài bảng Inspector
+@export_group("Reward Popup Effects")
+@export var normal_reward_sound: AudioStream
+@export var jackpot_reward_sound: AudioStream
+@export var normal_border_color: Color = Color("#4cc9f0")
+@export var jackpot_border_color: Color = Color("#ffd166")
+@export var jackpot_flash_color: Color = Color("#fff3b0")
+
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
 @onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
@@ -25,10 +32,16 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 # Các node của Popup phần thưởng (dùng Unique Name %)
 @onready var reward_popup_overlay: ColorRect = get_node_or_null("%RewardPopupOverlay")
 @onready var reward_panel: PanelContainer = get_node_or_null("%RewardPanel")
+@onready var popup_header_label: Label = get_node_or_null("%PopupHeaderLabel")
 @onready var reward_text_label: Label = get_node_or_null("%RewardTextLabel")
 @onready var claim_button: Button = get_node_or_null("%ClaimButton")
+@onready var reward_audio: AudioStreamPlayer = get_node_or_null("%RewardAudio")
+@onready var confetti_particles: CPUParticles2D = get_node_or_null("%ConfettiParticles")
 
 var reward_tween: Tween = null
+var jackpot_pulse_tween: Tween = null
+var popup_stylebox: StyleBoxFlat = null
+var default_reward_stream: AudioStream = null
 
 func _ready() -> void:
 	if roll_selection_panel:
@@ -39,6 +52,13 @@ func _ready() -> void:
 
 	if claim_button:
 		claim_button.pressed.connect(_close_reward_popup)
+
+	# Lưu lại âm thanh gốc trên RewardAudio làm phương án dự phòng
+	if reward_audio:
+		default_reward_stream = reward_audio.stream
+
+	# Nhân bản StyleBoxFlat để đổi màu viền lúc chạy mà không làm hỏng resource gốc
+	_setup_popup_stylebox()
 
 	if back_to_menu_button:
 		back_to_menu_button.pressed.connect(_on_back_to_menu_pressed)
@@ -55,7 +75,7 @@ func _ready() -> void:
 		return
 
 	_turn_off_all_buttons(true)
-	roll = save_manager.load_roll_data()
+	$SaveManager.load_roll_data()
 	_update_ui()
 
 	# Lấy đồng thời tên tài khoản và vàng trong 1 lần gọi API
@@ -68,6 +88,16 @@ func _ready() -> void:
 
 	_turn_off_all_buttons(false)
 	_update_ui()
+
+func _setup_popup_stylebox() -> void:
+	if not reward_panel:
+		return
+	var current_style := reward_panel.get_theme_stylebox("panel")
+	if current_style is StyleBoxFlat:
+		popup_stylebox = current_style.duplicate() as StyleBoxFlat
+		reward_panel.add_theme_stylebox_override("panel", popup_stylebox)
+	else:
+		push_warning("RewardPanel chưa gắn StyleBoxFlat ở Theme Overrides -> Styles -> Panel.")
 
 func _on_back_to_menu_pressed() -> void:
 	_go_to_main_menu()
@@ -105,7 +135,7 @@ func _buy(type: String, current_button: Button) -> void:
 		current_button.text = "Chốt đơn!"
 		gold -= cost
 		roll[type] += 1
-		save_manager.save_roll_data(roll)
+		$SaveManager.save_roll_data(roll)
 	else:
 		print("Error-------------------------------------------------")
 
@@ -167,11 +197,11 @@ func _start_roll_scene(selected_type: String) -> void:
 	dice_instance.roll_consumed.connect(func():
 		print("Đã trừ thành công 1 lượt roll loại ", selected_type)
 		roll[selected_type] -= 1
-		save_manager.save_roll_data(roll)
+		$SaveManager.save_roll_data(roll)
 		_update_ui()
 	)
 	
-	# Khi xúc xắc dừng hẳn -> Bật Popup phần thưởng kèm hiệu ứng Tween
+	# Khi xúc xắc dừng hẳn -> Bật Popup phần thưởng kèm phân loại Jackpot
 	dice_instance.roll_finished.connect(func(reward: String):
 		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward)
 		_show_reward_popup(reward)
@@ -180,42 +210,131 @@ func _start_roll_scene(selected_type: String) -> void:
 	add_child(dice_instance)
 
 # ==========================================
-# HIỆU ỨNG POPUP PHẦN THƯỞNG (TWEEN)
+# HIỆU ỨNG POPUP PHẦN THƯỞNG & JACKPOT
 # ==========================================
+
+func _is_jackpot_reward(reward_name: String) -> bool:
+	return "jackpot" in reward_name.to_lower()
 
 func _show_reward_popup(reward_name: String) -> void:
 	if not reward_popup_overlay or not reward_panel or not reward_text_label:
 		push_warning("Thiếu node Popup phần thưởng! Hãy kiểm tra lại Unique Name (%) trong MainScreen.")
 		return
 
-	# Hủy tween cũ nếu vẫn đang chạy
-	if reward_tween and reward_tween.is_running():
-		reward_tween.kill()
+	_kill_popup_tweens()
 
+	var is_jackpot: bool = _is_jackpot_reward(reward_name)
+
+	# 1. Cập nhật nội dung và màu chữ tiêu đề
 	reward_text_label.text = reward_name
+	if popup_header_label:
+		if is_jackpot:
+			popup_header_label.text = "🏆 JACKPOT! ĐẠI THẮNG! 🏆"
+			popup_header_label.add_theme_color_override("font_color", jackpot_border_color)
+		else:
+			popup_header_label.text = "🎉 PHẦN THƯỞNG CỦA BẠN 🎉"
+			popup_header_label.add_theme_color_override("font_color", normal_border_color)
+
+	# 2. Đổi màu viền, độ dày viền và hào quang đổ bóng của hộp thoại
+	_apply_popup_style(is_jackpot)
+
 	if claim_button:
 		claim_button.disabled = false
 
-	# Đưa Popup lên lớp trên cùng để KHÔNG bị DiceOverlay đè lên trong 2.5 giây chờ đóng
 	reward_popup_overlay.move_to_front()
-
-	# Đặt trạng thái khởi điểm (ẩn trong suốt & thu nhỏ về 0) trước khi hiện
 	reward_popup_overlay.modulate.a = 0.0
 	reward_panel.scale = Vector2.ZERO
 	reward_popup_overlay.show()
 
-	# Chờ 1 frame để Godot tính xong kích thước thực tế của hộp sau khi gán text mới
+	# Chờ 1 frame để Godot tính xong kích thước thật của Panel và Overlay
 	await get_tree().process_frame
 	reward_panel.pivot_offset = reward_panel.size * 0.5
 
-	# Chạy song song: nền tối mờ hiện dần + hộp thoại phóng to đàn hồi từ tâm
+	# 3. Phát âm thanh riêng cho Jackpot hoặc thưởng thường
+	_play_reward_audio(is_jackpot)
+
+	# 4. Bắn pháo giấy với mật độ và lực bung theo hạng giải
+	_trigger_confetti(is_jackpot)
+
+	# 5. Chạy hiệu ứng phóng to (Jackpot nảy mạnh và lâu hơn một nhịp cho kịch tính)
+	var pop_duration: float = 0.52 if is_jackpot else 0.42
 	reward_tween = create_tween().set_parallel(true)
 	reward_tween.tween_property(reward_popup_overlay, "modulate:a", 1.0, 0.22)\
 		.set_trans(Tween.TRANS_SINE)\
 		.set_ease(Tween.EASE_OUT)
-	reward_tween.tween_property(reward_panel, "scale", Vector2.ONE, 0.42)\
+	reward_tween.tween_property(reward_panel, "scale", Vector2.ONE, pop_duration)\
 		.set_trans(Tween.TRANS_BACK)\
 		.set_ease(Tween.EASE_OUT)
+
+	# 6. Riêng Jackpot: tạo vòng lặp nhấp nháy viền vàng lấp lánh sau khi bung xong
+	if is_jackpot and popup_stylebox:
+		_start_jackpot_border_pulse()
+
+func _apply_popup_style(is_jackpot: bool) -> void:
+	if not popup_stylebox:
+		return
+
+	var border_width: int = 5 if is_jackpot else 3
+	popup_stylebox.set_border_width_all(border_width)
+
+	if is_jackpot:
+		popup_stylebox.border_color = jackpot_border_color
+		popup_stylebox.shadow_color = Color(jackpot_border_color.r, jackpot_border_color.g, jackpot_border_color.b, 0.45)
+		popup_stylebox.shadow_size = 22
+	else:
+		popup_stylebox.border_color = normal_border_color
+		popup_stylebox.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
+		popup_stylebox.shadow_size = 12
+
+func _start_jackpot_border_pulse() -> void:
+	jackpot_pulse_tween = create_tween().set_loops()
+	jackpot_pulse_tween.tween_property(popup_stylebox, "border_color", jackpot_flash_color, 0.45)\
+		.set_trans(Tween.TRANS_SINE)\
+		.set_ease(Tween.EASE_IN_OUT)
+	jackpot_pulse_tween.tween_property(popup_stylebox, "border_color", jackpot_border_color, 0.45)\
+		.set_trans(Tween.TRANS_SINE)\
+		.set_ease(Tween.EASE_IN_OUT)
+
+func _play_reward_audio(is_jackpot: bool) -> void:
+	if not reward_audio:
+		return
+
+	var chosen_stream: AudioStream = null
+	if is_jackpot and jackpot_reward_sound:
+		chosen_stream = jackpot_reward_sound
+	elif normal_reward_sound:
+		chosen_stream = normal_reward_sound
+	else:
+		chosen_stream = default_reward_stream
+
+	if chosen_stream:
+		reward_audio.stream = chosen_stream
+		# Giữ nguyên cao độ chuẩn 1.0 cho nhạc Jackpot để giai điệu không bị méo
+		reward_audio.pitch_scale = 1.0 if is_jackpot else randf_range(0.96, 1.04)
+		reward_audio.play()
+
+func _trigger_confetti(is_jackpot: bool) -> void:
+	if not confetti_particles:
+		return
+
+	confetti_particles.emitting = false
+	confetti_particles.position = reward_popup_overlay.size * 0.5
+
+	if is_jackpot:
+		confetti_particles.amount = 180
+		confetti_particles.spread = 180.0 # Tỏa tròn kín 360 độ
+		confetti_particles.initial_velocity_min = 380.0
+		confetti_particles.initial_velocity_max = 720.0
+		confetti_particles.lifetime = 2.4
+	else:
+		confetti_particles.amount = 75
+		confetti_particles.spread = 140.0
+		confetti_particles.initial_velocity_min = 300.0
+		confetti_particles.initial_velocity_max = 550.0
+		confetti_particles.lifetime = 1.8
+
+	confetti_particles.restart()
+	confetti_particles.emitting = true
 
 func _close_reward_popup() -> void:
 	if not reward_popup_overlay or not reward_panel:
@@ -224,12 +343,12 @@ func _close_reward_popup() -> void:
 	if claim_button:
 		claim_button.disabled = true
 
-	if reward_tween and reward_tween.is_running():
-		reward_tween.kill()
+	if confetti_particles:
+		confetti_particles.emitting = false
 
+	_kill_popup_tweens()
 	reward_panel.pivot_offset = reward_panel.size * 0.5
 
-	# Thu gọn nhanh và làm mờ rồi mới ẩn hẳn node
 	reward_tween = create_tween().set_parallel(true)
 	reward_tween.tween_property(reward_popup_overlay, "modulate:a", 0.0, 0.18)\
 		.set_trans(Tween.TRANS_SINE)\
@@ -240,3 +359,9 @@ func _close_reward_popup() -> void:
 
 	await reward_tween.finished
 	reward_popup_overlay.hide()
+
+func _kill_popup_tweens() -> void:
+	if reward_tween and reward_tween.is_running():
+		reward_tween.kill()
+	if jackpot_pulse_tween and jackpot_pulse_tween.is_running():
+		jackpot_pulse_tween.kill()

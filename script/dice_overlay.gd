@@ -17,15 +17,15 @@ signal roll_finished(reward_name: String)
 
 const ROTATION_SENSITIVITY: float = 0.3
 const MIN_THROW_SPEED: float = 500.0
-const THROW_FORCE_MULTIPLIER: float = 1.2
+const THROW_FORCE_MULTIPLIER: float = 1.6
 const MAX_THROW_SPEED: float = 25.0
 const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0
 
-const MIN_IMPACT_SPEED: float = 1
-const ANGULAR_IMPACT_WEIGHT: float = 0.2 
+const MIN_IMPACT_SPEED: float = 1.4
+const ANGULAR_IMPACT_WEIGHT: float = 0.25
 const SHAKE_DECAY: float = 15.0
-const AUDIO_COOLDOWN_MS: int = 60
+const AUDIO_COOLDOWN_MS: int = 40
 
 # Bộ phần thưởng dự phòng nếu chưa điền trong DiceConfig
 const DEFAULT_FACE_REWARDS: Dictionary = {
@@ -210,7 +210,7 @@ func _release_dice() -> void:
 
 		thrown_dice.linear_velocity = (drag_velocity * THROW_FORCE_MULTIPLIER).limit_length(MAX_THROW_SPEED)
 
-		var random_torque = Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20))
+		var random_torque = Vector3(randf_range(-35, 35), randf_range(-35, 35), randf_range(-35, 35))
 		thrown_dice.apply_torque(random_torque)
 
 		prev_linear_velocity = thrown_dice.linear_velocity

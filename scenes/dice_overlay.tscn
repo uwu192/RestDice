@@ -41,9 +41,9 @@ face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
-friction = 0.09
+friction = 0.6
 rough = true
-bounce = 0.72
+bounce = 0.4
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_girf1"]
 transparency = 1
@@ -91,9 +91,12 @@ script = ExtResource("2_girf1")
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43006074, 0)
 collision_layer = 2
-mass = 0.2
+mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_ht2ip")
+gravity_scale = 2.0
 continuous_cd = true
+linear_damp = 0.2
+angular_damp = 0.5
 
 [node name="Faces" type="Node3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1901031075]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, -1.4901161e-08, 0)
@@ -160,3 +163,4 @@ size = Vector3(4.125, 0, 2.435791)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7226782, 0)
 
 [node name="ImpactAudio" type="AudioStreamPlayer" parent="." unique_id=1717046015]
+max_polyphony = 7

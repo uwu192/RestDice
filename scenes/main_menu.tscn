@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d4ml08wrr0d3"]
 
-[ext_resource type="Script" uid="uid://dg6yh4aa424m6" path="res://main_menu.gd" id="1_06t4h"]
+[ext_resource type="Script" uid="uid://dg6yh4aa424m6" path="res://main_menu.gd" id="1_l6cm7"]
 
 [node name="MainMenu" type="Control" unique_id=1823227599]
 layout_mode = 3
@@ -13,7 +13,7 @@ offset_right = -1.0
 offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_06t4h")
+script = ExtResource("1_l6cm7")
 
 [node name="MenuContainer" type="VBoxContainer" parent="." unique_id=2136318868]
 layout_mode = 1

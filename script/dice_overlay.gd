@@ -22,7 +22,7 @@ const MAX_THROW_SPEED: float = 25.0
 const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0
 
-const MIN_IMPACT_SPEED: float = 1.0
+const MIN_IMPACT_SPEED: float = 1
 const SHAKE_DECAY: float = 15.0
 const AUDIO_COOLDOWN_MS: int = 60
 

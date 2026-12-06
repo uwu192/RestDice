@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://n4xwakc6o4b6" path="res://material/Sprites/Dice/Gold/Gold_five.png" id="16_xh4up"]
 [ext_resource type="Texture2D" uid="uid://b482h0xkb8btl" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="17_6mnr0"]
 [ext_resource type="PackedScene" uid="uid://d387s8ktl6xfq" path="res://material/Models/Dice.glb" id="19_40yhe"]
+[ext_resource type="Shape3D" uid="uid://sicws2e0qc4n" path="res://material/dice_convex_shape.tres" id="20_iycmy"]
 
 [sub_resource type="Resource" id="Resource_650uu"]
 script = ExtResource("11_jknr0")
@@ -34,13 +35,15 @@ face_textures = Array[Texture2D]([ExtResource("12_vur1r"), ExtResource("13_40yhe
 body_color = Color(0.9728444, 0.90353453, 7.70092e-07, 1)
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
+[sub_resource type="Resource" id="Resource_40yhe"]
+script = ExtResource("11_jknr0")
+face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.", "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.", "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.", "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.", "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.", "🌟 Jackpot — Vé Đế Vương (VIP): Một buổi tối thích làm gì thì làm + 70k(Bánh,nước,nạp game,...)+vé roll loại 2"])
+metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
+
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
 friction = 0.09
 rough = true
 bounce = 0.72
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pspv7"]
-size = Vector3(0.3, 0.3, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_girf1"]
 transparency = 1
@@ -61,6 +64,7 @@ script = ExtResource("1_n2h3x")
 impact_sounds = Array[AudioStream]([ExtResource("2_ht2ip"), ExtResource("3_4u1ni"), ExtResource("4_c5jdk")])
 tier_1_config = SubResource("Resource_650uu")
 tier_2_config = SubResource("Resource_ynh3x")
+tier_3_config = SubResource("Resource_40yhe")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1296577548]
 layout_mode = 0
@@ -113,10 +117,9 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.50
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.505, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1723237600]
-shape = SubResource("BoxShape3D_pspv7")
+shape = ExtResource("20_iycmy")
 
-[node name="Dice" parent="SubViewportContainer/SubViewport/Dice" unique_id=1706521069 instance=ExtResource("19_40yhe")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+[node name="Dice" parent="SubViewportContainer/SubViewport/Dice" unique_id=1460882878 instance=ExtResource("19_40yhe")]
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.695, 0, 0.032)

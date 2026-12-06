@@ -11,6 +11,27 @@
 [ext_resource type="Texture2D" uid="uid://bax7c6hmjlkhj" path="res://material/Sprites/Dice/Classic/Classic_four.png" id="6_nc0bo"]
 [ext_resource type="Texture2D" uid="uid://3yui4eiaq5r3" path="res://material/Sprites/Dice/Classic/Classic_five.png" id="7_ht2ip"]
 [ext_resource type="Texture2D" uid="uid://cwvrcnbthvpbk" path="res://material/Sprites/Dice/Classic/Classic_six.png" id="8_4u1ni"]
+[ext_resource type="Script" uid="uid://d2myxdbc0pfpv" path="res://script/dice_config.gd" id="11_jknr0"]
+[ext_resource type="Texture2D" uid="uid://dv7uljnepn3pc" path="res://material/Sprites/Dice/Gold/Gold_one.png" id="12_vur1r"]
+[ext_resource type="Texture2D" uid="uid://ccuhe7jyj6lb6" path="res://material/Sprites/Dice/Gold/Gold_two.png" id="13_40yhe"]
+[ext_resource type="Texture2D" uid="uid://8lu0rvnwx7d" path="res://material/Sprites/Dice/Gold/Gold_three.png" id="14_iycmy"]
+[ext_resource type="Texture2D" uid="uid://blawplqhldglp" path="res://material/Sprites/Dice/Gold/Gold_four.png" id="15_kw7ck"]
+[ext_resource type="Texture2D" uid="uid://n4xwakc6o4b6" path="res://material/Sprites/Dice/Gold/Gold_five.png" id="16_xh4up"]
+[ext_resource type="Texture2D" uid="uid://b482h0xkb8btl" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="17_6mnr0"]
+
+[sub_resource type="Resource" id="Resource_650uu"]
+script = ExtResource("11_jknr0")
+face_textures = Array[Texture2D]([ExtResource("3_girf1"), ExtResource("4_pspv7"), ExtResource("5_gqtdb"), ExtResource("6_nc0bo"), ExtResource("7_ht2ip"), ExtResource("8_4u1ni")])
+face_rewards = Array[String](["💀 Xịt — Mất lượt: Đứng dậy uống nước, vươn vai và hít thở sâu 3 phút rồi quay lại làm việc.", "⚪ Thường — Vé Nạp Nhanh (12p): Pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ.", "⚪ Thường — Vé Thư Giãn (12p): Đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ.", "⚪ Thường — Vé Nội Dung Ngắn (12p): Đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts).", "⚪ Thường — Vé Hồi Sức (12–15p): 12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap (ưu tiên thêm 3p để kịp vào giấc).", "🌟 Jackpot — Vé Mini-Game VIP: 20 phút chơi Liên Quân (đấu nhanh) hoặc Roblox + Tặng 1 lượt lăn Xúc xắc Đồng miễn phí (cất kho dùng cho phiên sau)."])
+override_body_color = true
+metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
+
+[sub_resource type="Resource" id="Resource_ynh3x"]
+script = ExtResource("11_jknr0")
+tier_name = "Roll Hạng 2"
+face_textures = Array[Texture2D]([ExtResource("12_vur1r"), ExtResource("13_40yhe"), ExtResource("14_iycmy"), ExtResource("15_kw7ck"), ExtResource("16_xh4up"), ExtResource("17_6mnr0")])
+body_color = Color(0.9728444, 0.90353453, 7.70092e-07, 1)
+metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
 friction = 0.09
@@ -40,6 +61,8 @@ offset_right = 1153.0
 offset_bottom = 648.0
 script = ExtResource("1_n2h3x")
 impact_sounds = Array[AudioStream]([ExtResource("2_ht2ip"), ExtResource("3_4u1ni"), ExtResource("4_c5jdk")])
+tier_1_config = SubResource("Resource_650uu")
+tier_2_config = SubResource("Resource_ynh3x")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1296577548]
 layout_mode = 0

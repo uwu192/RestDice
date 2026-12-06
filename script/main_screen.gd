@@ -17,6 +17,7 @@ var username: String = "Đang tải..."
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 
+@onready var save_manager: Node = $SaveManager
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
 @onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
@@ -54,7 +55,7 @@ func _ready() -> void:
 		return
 
 	_turn_off_all_buttons(true)
-	$SaveManager.load_roll_data()
+	roll = save_manager.load_roll_data()
 	_update_ui()
 
 	# Lấy đồng thời tên tài khoản và vàng trong 1 lần gọi API
@@ -104,7 +105,7 @@ func _buy(type: String, current_button: Button) -> void:
 		current_button.text = "Chốt đơn!"
 		gold -= cost
 		roll[type] += 1
-		$SaveManager.save_roll_data(roll)
+		save_manager.save_roll_data(roll)
 	else:
 		print("Error-------------------------------------------------")
 
@@ -166,7 +167,7 @@ func _start_roll_scene(selected_type: String) -> void:
 	dice_instance.roll_consumed.connect(func():
 		print("Đã trừ thành công 1 lượt roll loại ", selected_type)
 		roll[selected_type] -= 1
-		$SaveManager.save_roll_data(roll)
+		save_manager.save_roll_data(roll)
 		_update_ui()
 	)
 	

@@ -16,7 +16,7 @@ const MAX_THROW_SPEED: float = 25.0       # Giới hạn tốc độ ném tối 
 const DRAG_SPEED: float = 20.0
 const VELOCITY_SMOOTHING: float = 18.0    # Tốc độ làm mượt (tự giảm về 0 khi dừng tay)
 
-const MIN_IMPACT_SPEED: float = 1.2
+const MIN_IMPACT_SPEED: float = 1
 const SHAKE_DECAY: float = 15.0
 const AUDIO_COOLDOWN_MS: int = 30
 
@@ -65,6 +65,11 @@ var dice3_rewards: Dictionary = {
 	"Face6": "🌟 Jackpot — Vé Đế Vương (VIP): Trọn buổi tối tự do kết hợp mọi hoạt động muốn làm + Bơm 50k–100k vào \"Quỹ Đen\" (mua game/nạp skin/nâng cấp đồ) + Miễn 1 ngày Dailies trên Habitica (không áp dụng miễn Dailies 2 tuần liên tiếp)."
 }
 
+func _ready() -> void:
+	var sub_viewport = $SubViewportContainer/SubViewport
+	for child in sub_viewport.get_children():
+		if child is RigidBody3D:
+			_setup_dice_collision(child)
 # Ánh xạ chính xác tên 6 node Sprite3D trong node "Faces" với phần thưởng đang chọn
 var face_rewards: Dictionary = dice1_rewards
 

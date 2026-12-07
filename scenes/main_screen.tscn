@@ -88,20 +88,6 @@ grow_vertical = 2
 text = "Test 2
 "
 
-[node name="Reward3" type="Button" parent="." unique_id=1118395685]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 713.0
-offset_top = 160.0
-offset_right = -332.0
-offset_bottom = -413.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Test 3
-"
-
 [node name="Label2" type="Label" parent="." unique_id=2036230077]
 modulate = Color(0.3755271, 0.80532277, 0.9072257, 1)
 self_modulate = Color(0.7842803, 0.6979457, 0.8910818, 1)
@@ -209,6 +195,36 @@ offset_bottom = 8.0
 grow_horizontal = 0
 text = "<- Menu/ Edit API"
 
+[node name="Tier3Sidebar" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = -135.0
+offset_right = -24.0
+offset_bottom = 135.0
+grow_horizontal = 0
+grow_vertical = 2
+alignment = 1
+
+[node name="Tier3ProgressBar" type="ProgressBar" parent="Tier3Sidebar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+max_value = 10.0
+fill_mode = 3
+show_percentage = false
+
+[node name="Tier3ProgressLabel" type="Label" parent="Tier3Sidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 / 10"
+horizontal_alignment = 1
+
 [node name="RewardPopupOverlay" type="ColorRect" parent="." unique_id=981060015]
 unique_name_in_owner = true
 layout_mode = 1
@@ -298,7 +314,6 @@ unique_name_in_owner = true
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]
-[connection signal="pressed" from="Reward3" to="." method="_on_reward_3_pressed"]
 [connection signal="pressed" from="Screen_roll" to="." method="_on_screen_roll_pressed"]
 [connection signal="pressed" from="PanelSelection/SelectDice1" to="." method="_SelectDice1_pressed"]
 [connection signal="pressed" from="PanelSelection/SelectDice2" to="." method="_SelectDice2_pressed"]

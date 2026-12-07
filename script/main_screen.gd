@@ -2,8 +2,7 @@ extends Control
 
 const REWARD_COSTS: Dictionary = {
 	"1": 3,
-	"2": 10,
-	"3": 30
+	"2": 10
 }
 
 var roll: Dictionary = {
@@ -11,6 +10,7 @@ var roll: Dictionary = {
 	"2": 0,
 	"3": 0
 }
+var tier3_progress: int = 0
 var gold: float = 0.0
 var username: String = "Đang tải..."
 
@@ -25,9 +25,16 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 @export var jackpot_border_color: Color = Color("#ffd166")
 @export var jackpot_flash_color: Color = Color("#fff3b0")
 
+@export_group("Tier 3 Sidebar")
+@export var tier3_max_points: int = 10
+@export var tier1_roll_points: int = 1
+@export var tier2_roll_points: int = 3
+
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
 @onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
+@onready var tier3_progress_bar: ProgressBar = %Tier3ProgressBar
+@onready var tier3_progress_label: Label = %Tier3ProgressLabel
 
 # Các node của Popup phần thưởng (dùng Unique Name %)
 @onready var reward_popup_overlay: ColorRect = get_node_or_null("%RewardPopupOverlay")
@@ -40,6 +47,7 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 
 var reward_tween: Tween = null
 var jackpot_pulse_tween: Tween = null
+var tier3_progress_tween: Tween = null
 var popup_stylebox: StyleBoxFlat = null
 var default_reward_stream: AudioStream = null
 
@@ -76,6 +84,8 @@ func _ready() -> void:
 
 	_turn_off_all_buttons(true)
 	$SaveManager.load_roll_data()
+	tier3_progress_bar.max_value = tier3_max_points
+	_update_tier3_sidebar(false)
 	_update_ui()
 
 	# Lấy đồng thời tên tài khoản và vàng trong 1 lần gọi API
@@ -135,7 +145,7 @@ func _buy(type: String, current_button: Button) -> void:
 		current_button.text = "Chốt đơn!"
 		gold -= cost
 		roll[type] += 1
-		$SaveManager.save_roll_data(roll)
+		$SaveManager.save_roll_data(roll, tier3_progress)
 	else:
 		print("Error-------------------------------------------------")
 
@@ -151,7 +161,6 @@ func _update_ui() -> void:
 func _turn_off_all_buttons(status: bool) -> void:
 	$Reward1.disabled = status
 	$Reward2.disabled = status
-	$Reward3.disabled = status
 	if back_to_menu_button:
 		back_to_menu_button.disabled = status
 
@@ -161,8 +170,27 @@ func _on_reward_1_pressed() -> void:
 func _on_reward_2_pressed() -> void:
 	_buy("2", $Reward2)
 
-func _on_reward_3_pressed() -> void:
-	_buy("3", $Reward3)
+func _add_tier3_points(amount: int) -> void:
+	tier3_progress += amount
+	while tier3_progress >= tier3_max_points:
+		tier3_progress -= tier3_max_points
+		roll["3"] += 1
+	_update_tier3_sidebar(true)
+
+func _update_tier3_sidebar(animated: bool) -> void:
+	if tier3_progress_label:
+		tier3_progress_label.text = "%d / %d" % [tier3_progress, tier3_max_points]
+	if not tier3_progress_bar:
+		return
+	if tier3_progress_tween and tier3_progress_tween.is_running():
+		tier3_progress_tween.kill()
+	if animated:
+		tier3_progress_tween = create_tween()
+		tier3_progress_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.35)\
+			.set_trans(Tween.TRANS_CUBIC)\
+			.set_ease(Tween.EASE_OUT)
+	else:
+		tier3_progress_bar.value = float(tier3_progress)
 
 # ==========================================
 # LOGIC CHỌN VÀ NÉM XÚC XẮC
@@ -197,7 +225,11 @@ func _start_roll_scene(selected_type: String) -> void:
 	dice_instance.roll_consumed.connect(func():
 		print("Đã trừ thành công 1 lượt roll loại ", selected_type)
 		roll[selected_type] -= 1
-		$SaveManager.save_roll_data(roll)
+		if selected_type == "1":
+			_add_tier3_points(tier1_roll_points)
+		elif selected_type == "2":
+			_add_tier3_points(tier2_roll_points)
+		$SaveManager.save_roll_data(roll, tier3_progress)
 		_update_ui()
 	)
 	

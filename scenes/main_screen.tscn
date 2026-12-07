@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dwwpifj10sx88" path="res://script/save_manager.gd" id="2_lushf"]
 [ext_resource type="AudioStream" uid="uid://cja72mmskjuuu" path="res://material/Audio/SFX/Win/JackPot_Win_1.mp3" id="3_23dc1"]
 [ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_w87pm"]
+[ext_resource type="Texture2D" path="res://assets/glow_orb.tres" id="4_glow_orb"]
 
 [sub_resource type="Gradient" id="Gradient_lushf"]
 offsets = PackedFloat32Array(0, 0.018292682, 1)
@@ -52,6 +53,7 @@ grow_vertical = 2
 script = ExtResource("1_aum10")
 normal_reward_sound = ExtResource("2_a46j4")
 jackpot_reward_sound = ExtResource("3_23dc1")
+tier3_orb_texture = ExtResource("4_glow_orb")
 
 [node name="Label" type="Label" parent="." unique_id=575047567]
 layout_mode = 0

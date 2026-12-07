@@ -29,6 +29,10 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 @export var tier3_max_points: int = 10
 @export var tier1_roll_points: int = 1
 @export var tier2_roll_points: int = 3
+@export var tier3_fill_sound: AudioStream
+@export var tier3_unlock_sound: AudioStream
+@export var near_full_ratio: float = 0.8
+@export var near_full_tint: Color = Color("#00f5ff")
 
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
@@ -47,7 +51,11 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 
 var reward_tween: Tween = null
 var jackpot_pulse_tween: Tween = null
-var tier3_progress_tween: Tween = null
+var active_dice_overlay: Control = null
+var pending_tier3_points: int = 0
+var displayed_tier3_progress: int = 0
+var _sidebar_fill_tween: Tween = null
+var _near_full_tween: Tween = null
 var popup_stylebox: StyleBoxFlat = null
 var default_reward_stream: AudioStream = null
 
@@ -57,6 +65,8 @@ func _ready() -> void:
 
 	if reward_popup_overlay:
 		reward_popup_overlay.hide()
+		if not reward_popup_overlay.hidden.is_connected(_on_reward_popup_hidden):
+			reward_popup_overlay.hidden.connect(_on_reward_popup_hidden)
 
 	if claim_button:
 		claim_button.pressed.connect(_close_reward_popup)
@@ -84,8 +94,10 @@ func _ready() -> void:
 
 	_turn_off_all_buttons(true)
 	$SaveManager.load_roll_data()
+	displayed_tier3_progress = tier3_progress
 	tier3_progress_bar.max_value = tier3_max_points
 	_update_tier3_sidebar(false)
+	_update_near_full_pulse()
 	_update_ui()
 
 	# Lấy đồng thời tên tài khoản và vàng trong 1 lần gọi API
@@ -175,22 +187,115 @@ func _add_tier3_points(amount: int) -> void:
 	while tier3_progress >= tier3_max_points:
 		tier3_progress -= tier3_max_points
 		roll["3"] += 1
-	_update_tier3_sidebar(true)
 
 func _update_tier3_sidebar(animated: bool) -> void:
 	if tier3_progress_label:
-		tier3_progress_label.text = "%d / %d" % [tier3_progress, tier3_max_points]
+		tier3_progress_label.text = "%d / %d" % [displayed_tier3_progress, tier3_max_points]
 	if not tier3_progress_bar:
 		return
-	if tier3_progress_tween and tier3_progress_tween.is_running():
-		tier3_progress_tween.kill()
+	if _sidebar_fill_tween and _sidebar_fill_tween.is_running():
+		_sidebar_fill_tween.kill()
 	if animated:
-		tier3_progress_tween = create_tween()
-		tier3_progress_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.35)\
+		_sidebar_fill_tween = create_tween()
+		_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(displayed_tier3_progress), 0.35)\
 			.set_trans(Tween.TRANS_CUBIC)\
 			.set_ease(Tween.EASE_OUT)
 	else:
-		tier3_progress_bar.value = float(tier3_progress)
+		tier3_progress_bar.value = float(displayed_tier3_progress)
+
+func _play_sidebar_audio(stream: AudioStream) -> void:
+	if stream == null or reward_audio == null:
+		return
+	reward_audio.stream = stream
+	reward_audio.pitch_scale = 1.0
+	reward_audio.play()
+
+func _play_pending_tier3_animation(points: int) -> void:
+	if points <= 0 or not tier3_progress_bar:
+		displayed_tier3_progress = tier3_progress
+		_update_tier3_sidebar(false)
+		_update_near_full_pulse()
+		return
+
+	if _near_full_tween and _near_full_tween.is_running():
+		_near_full_tween.kill()
+	if _sidebar_fill_tween and _sidebar_fill_tween.is_running():
+		_sidebar_fill_tween.kill()
+
+	tier3_progress_bar.modulate = Color.WHITE
+	tier3_progress_bar.max_value = tier3_max_points
+
+	var simulated_progress: int = displayed_tier3_progress
+	var remaining_points: int = points
+	var target_total: int = simulated_progress + remaining_points
+
+	_sidebar_fill_tween = create_tween()
+
+	if target_total >= tier3_max_points:
+		while simulated_progress + remaining_points >= tier3_max_points:
+			var points_to_full: int = tier3_max_points - simulated_progress
+			remaining_points -= points_to_full
+			simulated_progress = 0
+
+			# 1. Dâng đầy tới mốc tối đa
+			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_max_points), 0.35)\
+				.set_trans(Tween.TRANS_CUBIC)\
+				.set_ease(Tween.EASE_OUT)
+			# 2. Phát âm mở khóa, nháy sáng bình và cập nhật số lượt Tier 3
+			_sidebar_fill_tween.tween_callback(func():
+				_play_sidebar_audio(tier3_unlock_sound)
+				if tier3_progress_label:
+					tier3_progress_label.text = "%d / %d" % [tier3_max_points, tier3_max_points]
+				tier3_progress_bar.modulate = Color(1.8, 1.8, 1.8, 1.0)
+				_update_ui()
+			)
+			_sidebar_fill_tween.tween_property(tier3_progress_bar, "modulate", Color.WHITE, 0.2)\
+				.set_trans(Tween.TRANS_SINE)\
+				.set_ease(Tween.EASE_OUT)
+			# 3. Nghỉ 0.15s rồi reset bình về 0
+			_sidebar_fill_tween.tween_interval(0.15)
+			_sidebar_fill_tween.tween_callback(func():
+				tier3_progress_bar.value = 0.0
+			)
+
+		# 4. Đổ nốt phần điểm dư còn lại lên mức tier3_progress hiện tại
+		if tier3_progress > 0:
+			_sidebar_fill_tween.tween_callback(func():
+				_play_sidebar_audio(tier3_fill_sound)
+			)
+			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.3)\
+				.set_trans(Tween.TRANS_CUBIC)\
+				.set_ease(Tween.EASE_OUT)
+	else:
+		_sidebar_fill_tween.tween_callback(func():
+			_play_sidebar_audio(tier3_fill_sound)
+		)
+		_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.35)\
+			.set_trans(Tween.TRANS_CUBIC)\
+			.set_ease(Tween.EASE_OUT)
+
+	_sidebar_fill_tween.tween_callback(func():
+		displayed_tier3_progress = tier3_progress
+		if tier3_progress_label:
+			tier3_progress_label.text = "%d / %d" % [displayed_tier3_progress, tier3_max_points]
+		_update_near_full_pulse()
+	)
+
+func _update_near_full_pulse() -> void:
+	if _near_full_tween and _near_full_tween.is_running():
+		_near_full_tween.kill()
+	if not tier3_progress_bar:
+		return
+
+	tier3_progress_bar.modulate = Color.WHITE
+	if tier3_max_points > 0 and float(displayed_tier3_progress) / float(tier3_max_points) >= near_full_ratio:
+		_near_full_tween = create_tween().set_loops()
+		_near_full_tween.tween_property(tier3_progress_bar, "modulate", near_full_tint, 0.6)\
+			.set_trans(Tween.TRANS_SINE)\
+			.set_ease(Tween.EASE_IN_OUT)
+		_near_full_tween.tween_property(tier3_progress_bar, "modulate", Color.WHITE, 0.6)\
+			.set_trans(Tween.TRANS_SINE)\
+			.set_ease(Tween.EASE_IN_OUT)
 
 # ==========================================
 # LOGIC CHỌN VÀ NÉM XÚC XẮC
@@ -219,16 +324,21 @@ func _start_roll_scene(selected_type: String) -> void:
 	$PanelSelection.hide()
 	
 	var dice_instance = DICE_OVERLAY_SCENE.instantiate()
+	active_dice_overlay = dice_instance
 	dice_instance.set_anchors_preset(PRESET_FULL_RECT)
 	dice_instance.set_dice_type(selected_type)
 	
 	dice_instance.roll_consumed.connect(func():
 		print("Đã trừ thành công 1 lượt roll loại ", selected_type)
 		roll[selected_type] -= 1
+		var points: int = 0
 		if selected_type == "1":
-			_add_tier3_points(tier1_roll_points)
+			points = tier1_roll_points
 		elif selected_type == "2":
-			_add_tier3_points(tier2_roll_points)
+			points = tier2_roll_points
+		if points > 0:
+			_add_tier3_points(points)
+			pending_tier3_points += points
 		$SaveManager.save_roll_data(roll, tier3_progress)
 		_update_ui()
 	)
@@ -390,7 +500,16 @@ func _close_reward_popup() -> void:
 		.set_ease(Tween.EASE_IN)
 
 	await reward_tween.finished
+	if is_instance_valid(active_dice_overlay):
+		active_dice_overlay.queue_free()
+		active_dice_overlay = null
 	reward_popup_overlay.hide()
+
+func _on_reward_popup_hidden() -> void:
+	if pending_tier3_points > 0:
+		var points_to_play: int = pending_tier3_points
+		pending_tier3_points = 0
+		_play_pending_tier3_animation(points_to_play)
 
 func _kill_popup_tweens() -> void:
 	if reward_tween and reward_tween.is_running():

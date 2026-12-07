@@ -195,7 +195,7 @@ offset_bottom = 8.0
 grow_horizontal = 0
 text = "<- Menu/ Edit API"
 
-[node name="Tier3Sidebar" type="VBoxContainer" parent="."]
+[node name="Tier3Sidebar" type="VBoxContainer" parent="." unique_id=1693870046]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -210,7 +210,7 @@ grow_horizontal = 0
 grow_vertical = 2
 alignment = 1
 
-[node name="Tier3ProgressBar" type="ProgressBar" parent="Tier3Sidebar"]
+[node name="Tier3ProgressBar" type="ProgressBar" parent="Tier3Sidebar" unique_id=300442467]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 240)
 layout_mode = 2
@@ -219,7 +219,7 @@ max_value = 10.0
 fill_mode = 3
 show_percentage = false
 
-[node name="Tier3ProgressLabel" type="Label" parent="Tier3Sidebar"]
+[node name="Tier3ProgressLabel" type="Label" parent="Tier3Sidebar" unique_id=818542482]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0 / 10"
@@ -227,6 +227,7 @@ horizontal_alignment = 1
 
 [node name="RewardPopupOverlay" type="ColorRect" parent="." unique_id=981060015]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

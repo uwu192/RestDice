@@ -33,6 +33,10 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 @export var tier3_unlock_sound: AudioStream
 @export var near_full_ratio: float = 0.8
 @export var near_full_tint: Color = Color("#00f5ff")
+@export var tier3_orb_texture: Texture2D
+@export var tier3_orb_count: int = 5
+@export var tier3_orb_color: Color = Color("#00f5ff")
+@export var tier3_target_button: Control
 
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
@@ -56,6 +60,8 @@ var pending_tier3_points: int = 0
 var displayed_tier3_progress: int = 0
 var _sidebar_fill_tween: Tween = null
 var _near_full_tween: Tween = null
+var _tier3_button_punch_tween: Tween = null
+var _fallback_orb_texture: Texture2D = null
 var popup_stylebox: StyleBoxFlat = null
 var default_reward_stream: AudioStream = null
 
@@ -241,13 +247,15 @@ func _play_pending_tier3_animation(points: int) -> void:
 			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_max_points), 0.35)\
 				.set_trans(Tween.TRANS_CUBIC)\
 				.set_ease(Tween.EASE_OUT)
-			# 2. Phát âm mở khóa, nháy sáng bình và cập nhật số lượt Tier 3
+			# 2. Nháy sáng bình và phóng hạt năng lượng sang nút chọn xúc xắc Tier 3
 			_sidebar_fill_tween.tween_callback(func():
-				_play_sidebar_audio(tier3_unlock_sound)
 				if tier3_progress_label:
 					tier3_progress_label.text = "%d / %d" % [tier3_max_points, tier3_max_points]
 				tier3_progress_bar.modulate = Color(1.8, 1.8, 1.8, 1.0)
-				_update_ui()
+				_spawn_tier3_energy_orbs(func():
+					_play_sidebar_audio(tier3_unlock_sound)
+					_update_ui()
+				)
 			)
 			_sidebar_fill_tween.tween_property(tier3_progress_bar, "modulate", Color.WHITE, 0.2)\
 				.set_trans(Tween.TRANS_SINE)\
@@ -280,6 +288,116 @@ func _play_pending_tier3_animation(points: int) -> void:
 			tier3_progress_label.text = "%d / %d" % [displayed_tier3_progress, tier3_max_points]
 		_update_near_full_pulse()
 	)
+
+func _get_tier3_target_button() -> Control:
+	if tier3_target_button != null and is_instance_valid(tier3_target_button):
+		return tier3_target_button
+	var select_dice_3 := get_node_or_null("PanelSelection/SelectDice3") as Control
+	if select_dice_3 != null and select_dice_3.is_visible_in_tree():
+		return select_dice_3
+	var screen_roll_btn := get_node_or_null("Screen_roll") as Control
+	if screen_roll_btn != null:
+		return screen_roll_btn
+	return select_dice_3
+
+func _get_or_create_orb_texture() -> Texture2D:
+	if tier3_orb_texture != null:
+		return tier3_orb_texture
+	if _fallback_orb_texture != null:
+		return _fallback_orb_texture
+
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.75),
+		Color(1.0, 1.0, 1.0, 0.0)
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 24
+	tex.height = 24
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	_fallback_orb_texture = tex
+	return _fallback_orb_texture
+
+func _spawn_tier3_energy_orbs(on_first_hit: Callable) -> void:
+	var target_btn := _get_tier3_target_button()
+	if not tier3_progress_bar or target_btn == null or tier3_orb_count <= 0:
+		if on_first_hit.is_valid():
+			on_first_hit.call()
+		return
+
+	var start_pos: Vector2 = tier3_progress_bar.global_position + tier3_progress_bar.size * Vector2(0.5, 0.1)
+	var end_pos: Vector2 = target_btn.global_position + target_btn.size * 0.5
+
+	var orb_material := CanvasItemMaterial.new()
+	orb_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var orb_tex := _get_or_create_orb_texture()
+
+	for i in range(tier3_orb_count):
+		var orb := TextureRect.new()
+		orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		orb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		orb.custom_minimum_size = Vector2(20, 20)
+		orb.size = Vector2(20, 20)
+		orb.pivot_offset = Vector2(10, 10)
+		orb.texture = orb_tex
+		orb.material = orb_material
+		orb.modulate = tier3_orb_color
+		orb.top_level = true
+		orb.global_position = start_pos - Vector2(10, 10)
+		add_child(orb)
+
+		var mid: Vector2 = start_pos.lerp(end_pos, 0.5) + Vector2(randf_range(-120.0, 120.0), randf_range(-100.0, 60.0))
+		# Chuyển Bezier bậc 2 (start, mid, end) sang control_1, control_2 cho Vector2.bezier_interpolate của Godot 4
+		var ctrl_1: Vector2 = start_pos.lerp(mid, 2.0 / 3.0)
+		var ctrl_2: Vector2 = end_pos.lerp(mid, 2.0 / 3.0)
+
+		var orb_tween := create_tween()
+		if i > 0:
+			orb_tween.tween_interval(i * 0.05)
+
+		orb_tween.tween_method(func(t: float):
+			if not is_instance_valid(orb):
+				return
+			var half_size: Vector2 = orb.size * 0.5
+			orb.global_position = start_pos.bezier_interpolate(ctrl_1, ctrl_2, end_pos, t) - half_size
+		, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+		# Thu nhỏ hạt về (0.5, 0.5) ở nửa cuối quãng đường song song với chuyển động bay
+		orb_tween.parallel().tween_property(orb, "scale", Vector2(0.5, 0.5), 0.25)\
+			.set_delay(0.25)\
+			.set_trans(Tween.TRANS_SINE)\
+			.set_ease(Tween.EASE_IN)
+
+		var is_first_orb: bool = (i == 0)
+		orb_tween.tween_callback(func():
+			if is_instance_valid(orb):
+				orb.queue_free()
+			_punch_tier3_button()
+			if is_first_orb and on_first_hit.is_valid():
+				on_first_hit.call()
+		)
+
+func _punch_tier3_button() -> void:
+	var target_btn := _get_tier3_target_button()
+	if target_btn == null:
+		return
+
+	if _tier3_button_punch_tween and _tier3_button_punch_tween.is_running():
+		_tier3_button_punch_tween.kill()
+
+	target_btn.pivot_offset = target_btn.size * 0.5
+	_tier3_button_punch_tween = create_tween()
+	_tier3_button_punch_tween.tween_property(target_btn, "scale", Vector2(1.16, 1.16), 0.08)\
+		.set_trans(Tween.TRANS_QUAD)\
+		.set_ease(Tween.EASE_OUT)
+	_tier3_button_punch_tween.tween_property(target_btn, "scale", Vector2.ONE, 0.22)\
+		.set_trans(Tween.TRANS_BACK)\
+		.set_ease(Tween.EASE_OUT)
 
 func _update_near_full_pulse() -> void:
 	if _near_full_tween and _near_full_tween.is_running():

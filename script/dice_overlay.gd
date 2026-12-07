@@ -46,12 +46,13 @@ signal roll_finished(reward_name: String)
 @export var grab_fov_zoom: float = 5.0
 @export var throw_fov_kick: float = 3.0
 @export var throw_fov_kick_duration: float = 0.18
-@export var result_fov_zoom: float = 12.0
-@export var result_zoom_delay: float = 0.7
+@export var result_fov_zoom: float = 25.0
+@export var result_zoom_delay: float = 0.85
 @export var fov_grab_speed: float = 8.0
 @export var fov_throw_speed: float = 16.0
 @export var fov_return_speed: float = 6.0
-@export var fov_result_speed: float = 5.5
+@export var fov_result_speed: float = 6.5
+@export var result_focus_speed: float = 6.5
 @export var shake_decay: float = 18.0
 
 @export_group("Impact Audio & Feedback")
@@ -88,6 +89,9 @@ var base_fov: float = 75.0
 var target_fov: float = 75.0
 var current_fov_speed: float = 6.0
 var throw_fov_kick_timer: float = 0.0
+var base_camera_pos: Vector3 = Vector3.ZERO
+var target_camera_pos: Vector3 = Vector3.ZERO
+var is_focusing_result: bool = false
 
 var shake_strength: float = 0.0
 var last_impact_time: int = 0
@@ -115,6 +119,8 @@ func _ready() -> void:
 		base_fov = camera.fov
 		target_fov = base_fov
 		current_fov_speed = fov_return_speed
+		base_camera_pos = camera.global_position
+		target_camera_pos = base_camera_pos
 
 	active_dice = _find_dice_node()
 	if active_dice:
@@ -497,7 +503,12 @@ func _process(delta: float) -> void:
 	var fov_alpha: float = 1.0 - exp(-current_fov_speed * delta)
 	camera.fov = lerp(camera.fov, target_fov, fov_alpha)
 
-	# 2. Rung camera bằng h_offset & v_offset
+	# 2. Di chuyển mượt camera thẳng tới tâm xúc xắc khi zoom kết quả
+	if is_focusing_result:
+		var focus_alpha: float = 1.0 - exp(-result_focus_speed * delta)
+		camera.global_position = camera.global_position.lerp(target_camera_pos, focus_alpha)
+
+	# 3. Rung camera bằng h_offset & v_offset
 	if shake_strength > 0.002:
 		camera.h_offset = randf_range(-shake_strength, shake_strength)
 		camera.v_offset = randf_range(-shake_strength, shake_strength)
@@ -576,14 +587,18 @@ func _on_dice_stopped() -> void:
 	var stopped_dice = thrown_dice
 	thrown_dice = null
 
-	# Zoom cận vào kết quả trong ~0.7s trước khi bật Popup phần thưởng
+	# Hướng camera thẳng về đúng vị trí xúc xắc dừng và zoom FOV cận cảnh trước khi hiện Popup thưởng
 	throw_fov_kick_timer = 0.0
-	target_fov = base_fov - result_fov_zoom
+	target_fov = max(base_fov - result_fov_zoom, 25.0)
 	current_fov_speed = fov_result_speed
+	if stopped_dice != null:
+		target_camera_pos = Vector3(stopped_dice.global_position.x, base_camera_pos.y, stopped_dice.global_position.z)
+		is_focusing_result = true
 
 	var winning_face = _get_top_face_name(stopped_dice)
 	var final_reward = active_face_rewards.get(winning_face, "Không xác định được mặt xúc xắc")
 
+	# Chờ hiệu ứng zoom cận mặt xúc xắc hoàn tất rồi mới phát tín hiệu mở Popup phần thưởng
 	await get_tree().create_timer(result_zoom_delay).timeout
 
 	print("Loại roll: ", current_dice_type, " | Mặt ngửa: ", winning_face, " -> Phần thưởng: ", final_reward)

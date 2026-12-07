@@ -18,8 +18,14 @@
 [ext_resource type="Texture2D" uid="uid://blawplqhldglp" path="res://material/Sprites/Dice/Gold/Gold_four.png" id="15_kw7ck"]
 [ext_resource type="Texture2D" uid="uid://n4xwakc6o4b6" path="res://material/Sprites/Dice/Gold/Gold_five.png" id="16_xh4up"]
 [ext_resource type="Texture2D" uid="uid://b482h0xkb8btl" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="17_6mnr0"]
+[ext_resource type="Texture2D" uid="uid://clvnbb3s2x7mu" path="res://material/Sprites/Dice/Dark/Dark_one.png" id="18_3ft07"]
 [ext_resource type="PackedScene" uid="uid://d387s8ktl6xfq" path="res://material/Models/Dice.glb" id="19_40yhe"]
+[ext_resource type="Texture2D" uid="uid://c3j4prewu0j7g" path="res://material/Sprites/Dice/Dark/Dark_two.png" id="19_a3qg4"]
+[ext_resource type="Texture2D" uid="uid://v4i1daq4mfp4" path="res://material/Sprites/Dice/Dark/Dark_three.png" id="20_86obv"]
 [ext_resource type="Shape3D" uid="uid://sicws2e0qc4n" path="res://material/dice_convex_shape.tres" id="20_iycmy"]
+[ext_resource type="Texture2D" uid="uid://b7jwkhpesputs" path="res://material/Sprites/Dice/Dark/Dark_four.png" id="21_3v2ym"]
+[ext_resource type="Texture2D" uid="uid://fc8yx1cigrex" path="res://material/Sprites/Dice/Dark/Dark_five.png" id="22_jck24"]
+[ext_resource type="Texture2D" uid="uid://bydh46n4wam8t" path="res://material/Sprites/Dice/Dark/Dark_six.png" id="23_7kxf8"]
 
 [sub_resource type="Resource" id="Resource_650uu"]
 script = ExtResource("11_jknr0")
@@ -37,6 +43,7 @@ metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="Resource" id="Resource_40yhe"]
 script = ExtResource("11_jknr0")
+face_textures = Array[Texture2D]([ExtResource("18_3ft07"), ExtResource("19_a3qg4"), ExtResource("20_86obv"), ExtResource("21_3v2ym"), ExtResource("22_jck24"), ExtResource("23_7kxf8")])
 face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.", "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.", "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.", "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.", "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.", "🌟 Jackpot — Vé Đế Vương (VIP): Một buổi tối thích làm gì thì làm + 70k(Bánh,nước,nạp game,...)+vé roll loại 2"])
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
@@ -123,6 +130,11 @@ transform = Transform3D(0.99999994, 0, 0, 0, -4.3711385e-08, -0.99999994, 0, 0.9
 shape = ExtResource("20_iycmy")
 
 [node name="Dice" parent="SubViewportContainer/SubViewport/Dice" unique_id=1460882878 instance=ExtResource("19_40yhe")]
+
+[node name="AuraLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1978829983]
+visible = false
+light_energy = 0.0
+omni_range = 2.0
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.1, 0)

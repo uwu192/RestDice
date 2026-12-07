@@ -65,6 +65,17 @@ signal roll_finished(reward_name: String)
 @export var pitch_light_impact: float = 1.18
 @export var pitch_random_jitter: float = 0.05
 
+@export_group("Aura Light")
+@export var aura_color_red: Color = Color("#ff1e42")
+@export var aura_color_cyan: Color = Color("#00f5ff")
+@export var aura_color_gold: Color = Color("#ffd166")
+@export var aura_angular_threshold: float = 8.0
+@export var color_lerp_speed: float = 10.0
+@export var energy_lerp_speed: float = 8.0
+@export var target_energy: float = 1.5
+@export_range(0.0, 1.0, 0.05) var aura_grab_ratio: float = 0.30
+@export_range(0.0, 1.0, 0.05) var aura_throw_start_ratio: float = 0.50
+
 const THROW_SAMPLE_WINDOW_MS: int = 120
 const MAX_RELEASE_PAUSE_MS: int = 65
 const ARENA_HALF_EXTENTS: Vector2 = Vector2(1.30, 0.70)
@@ -83,6 +94,11 @@ const DEFAULT_FACE_REWARDS: Dictionary = {
 
 var current_dice_type: String = "1"
 var active_dice: RigidBody3D = null
+var aura_light: OmniLight3D = null
+var aura_tween: Tween = null
+var aura_throw_initial_linear: float = 1.0
+var aura_throw_initial_angular: float = 1.0
+var aura_throw_progress: float = 0.0
 var active_face_rewards: Dictionary = DEFAULT_FACE_REWARDS.duplicate()
 
 var base_fov: float = 75.0
@@ -124,6 +140,7 @@ func _ready() -> void:
 
 	active_dice = _find_dice_node()
 	if active_dice:
+		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
 		_setup_dice_collision(active_dice)
 		_reset_dice_damping(active_dice)
 		active_dice.gravity_scale = dice_gravity_scale
@@ -203,6 +220,16 @@ func _apply_dice_config(type: String) -> void:
 		active_dice = _find_dice_node()
 	if active_dice == null:
 		return
+
+	if aura_light == null:
+		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
+	if aura_light:
+		if aura_tween and aura_tween.is_running():
+			aura_tween.kill()
+		aura_light.visible = (type == "3")
+		aura_light.light_energy = 0.0
+		aura_light.light_color = aura_color_cyan
+		aura_throw_progress = 0.0
 
 	var dice_mesh := _find_dice_mesh(active_dice)
 	if dice_mesh == null or dice_mesh.mesh == null:
@@ -366,6 +393,13 @@ func _release_dice() -> void:
 		prev_linear_velocity = thrown_dice.linear_velocity
 		prev_angular_velocity = thrown_dice.angular_velocity
 
+		# Aura Light Tier 3: nhảy lên mức 50% khi bắt đầu ném và lưu tốc độ đầu để tăng dần tới 100%
+		if current_dice_type == "3" and aura_light != null:
+			aura_throw_initial_linear = max(thrown_dice.linear_velocity.length(), 0.001)
+			aura_throw_initial_angular = max(thrown_dice.angular_velocity.length(), 0.001)
+			aura_throw_progress = 0.0
+			aura_light.light_energy = max(aura_light.light_energy, target_energy * aura_throw_start_ratio)
+
 		# Camera FOV: bung rộng nhanh tạo cú "kick" khi ném rồi dịu về base_fov
 		target_fov = base_fov + throw_fov_kick
 		current_fov_speed = fov_throw_speed
@@ -518,6 +552,36 @@ func _process(delta: float) -> void:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 
+	# 4. Dynamic Aura Light cho Tier 3 (0% nghỉ -> 30% khi cầm -> 50% khi ném -> tăng dần tới 100% lúc dừng)
+	if current_dice_type == "3" and active_dice != null and aura_light != null:
+		var energy_alpha: float = 1.0 - exp(-energy_lerp_speed * delta)
+		var color_alpha: float = 1.0 - exp(-color_lerp_speed * delta)
+
+		if is_dragging:
+			# Cầm xúc xắc lên -> bật ánh sáng ở mức 30%
+			var grab_energy: float = target_energy * aura_grab_ratio
+			aura_light.light_energy = lerp(aura_light.light_energy, grab_energy, energy_alpha)
+			var top_face: String = _get_top_face_name(active_dice)
+			aura_light.light_color = aura_light.light_color.lerp(_get_aura_color_for_face(top_face), color_alpha)
+		elif is_thrown and not active_dice.sleeping:
+			# Đã ném -> tăng dần từ 50% lên 100% khi xúc xắc chậm dần tới lúc dừng hẳn
+			var lin_ratio: float = clamp(active_dice.linear_velocity.length() / aura_throw_initial_linear, 0.0, 1.0)
+			var ang_ratio: float = clamp(active_dice.angular_velocity.length() / aura_throw_initial_angular, 0.0, 1.0)
+			var stop_progress: float = 1.0 - (0.5 * lin_ratio + 0.5 * ang_ratio)
+			aura_throw_progress = max(aura_throw_progress, clamp(stop_progress, 0.0, 1.0))
+
+			var desired_energy: float = lerp(target_energy * aura_throw_start_ratio, target_energy, aura_throw_progress)
+			aura_light.light_energy = lerp(aura_light.light_energy, desired_energy, energy_alpha)
+
+			# Chỉ đổi màu theo mặt ngửa khi tốc độ xoay dưới ngưỡng để tránh chớp nháy
+			if active_dice.angular_velocity.length() < aura_angular_threshold:
+				var top_face: String = _get_top_face_name(active_dice)
+				var target_color: Color = _get_aura_color_for_face(top_face)
+				aura_light.light_color = aura_light.light_color.lerp(target_color, color_alpha)
+		elif not is_thrown:
+			# Chưa ném / vừa thả nhẹ -> tắt dần về 0%
+			aura_light.light_energy = lerp(aura_light.light_energy, 0.0, energy_alpha)
+
 func _physics_process(delta: float) -> void:
 	if is_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if grabbed_dice != null:
@@ -598,6 +662,9 @@ func _on_dice_stopped() -> void:
 	var winning_face = _get_top_face_name(stopped_dice)
 	var final_reward = active_face_rewards.get(winning_face, "Không xác định được mặt xúc xắc")
 
+	if current_dice_type == "3" and aura_light != null:
+		_finalize_aura_light(winning_face, final_reward)
+
 	# Chờ hiệu ứng zoom cận mặt xúc xắc hoàn tất rồi mới phát tín hiệu mở Popup phần thưởng
 	await get_tree().create_timer(result_zoom_delay).timeout
 
@@ -606,3 +673,42 @@ func _on_dice_stopped() -> void:
 
 	await get_tree().create_timer(2.0).timeout
 	queue_free()
+
+func _get_aura_color_for_face(face_name: String) -> Color:
+	match face_name:
+		"Face1":
+			return aura_color_red
+		"Face6":
+			return aura_color_gold
+		_:
+			return aura_color_cyan
+
+func _finalize_aura_light(winning_face: String, reward_name: String) -> void:
+	if aura_tween and aura_tween.is_running():
+		aura_tween.kill()
+
+	aura_light.visible = true
+	aura_light.light_color = _get_aura_color_for_face(winning_face)
+	aura_light.light_energy = target_energy
+	aura_tween = create_tween()
+
+	if winning_face == "Face6" or "jackpot" in reward_name.to_lower():
+		# Jackpot: nháy sáng mạnh rồi giữ rực rỡ
+		aura_tween.tween_property(aura_light, "light_energy", target_energy * 3.2, 0.12)\
+			.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		aura_tween.tween_property(aura_light, "light_energy", target_energy * 1.1, 0.16)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		aura_tween.tween_property(aura_light, "light_energy", target_energy * 2.6, 0.12)\
+			.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		aura_tween.tween_property(aura_light, "light_energy", target_energy * 1.4, 0.35)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	elif winning_face == "Face1":
+		# Mặt 1: chớp đỏ mạnh rồi tắt dần
+		aura_tween.tween_property(aura_light, "light_energy", target_energy * 2.4, 0.08)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		aura_tween.tween_property(aura_light, "light_energy", 0.0, 0.65)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		# Các mặt thường: giữ ổn định ở target_energy
+		aura_tween.tween_property(aura_light, "light_energy", target_energy, 0.25)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

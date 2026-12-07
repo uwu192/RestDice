@@ -41,9 +41,9 @@ face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
-friction = 0.6
+friction = 0.54
 rough = true
-bounce = 0.4
+bounce = 0.42
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_girf1"]
 transparency = 1
@@ -85,18 +85,18 @@ size = Vector2i(1153, 642)
 render_target_update_mode = 4
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=69536140]
-transform = Transform3D(1, 0, 0, 0, -0.00356046, 0.9999937, 0, -0.9999937, -0.00356046, 0.004, 1.084, -0.02)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.9, 0)
 script = ExtResource("2_girf1")
 
 [node name="Dice" type="RigidBody3D" parent="SubViewportContainer/SubViewport" unique_id=111805286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43006074, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 collision_layer = 2
-mass = 1.2
+mass = 1.8
 physics_material_override = SubResource("PhysicsMaterial_ht2ip")
-gravity_scale = 2.0
+gravity_scale = 1.95
 continuous_cd = true
-linear_damp = 0.2
-angular_damp = 0.5
+linear_damp = 0.04
+angular_damp = 0.14
 
 [node name="Faces" type="Node3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1901031075]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, -1.4901161e-08, 0)
@@ -125,39 +125,39 @@ shape = ExtResource("20_iycmy")
 [node name="Dice" parent="SubViewportContainer/SubViewport/Dice" unique_id=1460882878 instance=ExtResource("19_40yhe")]
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.695, 0, 0.032)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.1, 0)
 material_override = SubResource("StandardMaterial3D_girf1")
 use_collision = true
-size = Vector3(0.043945313, 1.560791, 2.4682007)
+size = Vector3(0.12, 2.04, 2.04)
 
 [node name="Wall2" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=229962620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.745, 0, 0.044)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.1, 0)
 use_collision = true
-size = Vector3(0.043945313, 1.560791, 2.4432983)
+size = Vector3(0.12, 2.04, 2.04)
 material = SubResource("StandardMaterial3D_1t8qe")
 
 [node name="Wall3" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=2124190467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, 0, 0.889)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.96)
 use_collision = true
-size = Vector3(4.058563, 1.560791, 0.06048584)
+size = Vector3(3.24, 2.04, 0.12)
 material = SubResource("StandardMaterial3D_ixbpy")
 
 [node name="Wall4" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1716615930]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009, 0, -0.891)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.96)
 use_collision = true
-size = Vector3(4.058563, 1.560791, 0.06048584)
+size = Vector3(3.24, 2.04, 0.12)
 material = SubResource("StandardMaterial3D_1eucn")
 
 [node name="Roof" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1702395335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.023, 0.603, 0.054)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
 visible = false
 use_collision = true
-size = Vector3(4.125, 0, 2.435791)
+size = Vector3(3.24, 0.12, 2.04)
 
 [node name="Floor" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1883012960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011, -0.765, 0.027)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)
 use_collision = true
-size = Vector3(4.125, 0, 2.435791)
+size = Vector3(3.24, 0.12, 2.04)
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1717266454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7226782, 0)

@@ -15,17 +15,60 @@ signal roll_finished(reward_name: String)
 @export var tier_2_config: DiceConfig
 @export var tier_3_config: DiceConfig
 
-const ROTATION_SENSITIVITY: float = 0.3
-const MIN_THROW_SPEED: float = 500.0
-const THROW_FORCE_MULTIPLIER: float = 1.6
-const MAX_THROW_SPEED: float = 25.0
-const DRAG_SPEED: float = 20.0
-const VELOCITY_SMOOTHING: float = 18.0
+@export_group("Throw & Drag Physics")
+@export var dice_gravity_scale: float = 2.2
+@export var rotation_sensitivity: float = 0.38
+@export var min_throw_speed: float = 1350.0
+@export var min_throw_drag_speed: float = 2.0
+@export var min_throw_distance: float = 75.0
+@export_range(0.0, 1.0, 0.01) var min_throw_straightness: float = 0.72
+@export var throw_force_multiplier: float = 4.5
+@export var min_launch_speed: float = 14.0
+@export var max_throw_speed: float = 36.0
+@export var drag_speed: float = 34.0
+@export var max_drag_speed: float = 28.0
+@export var velocity_smoothing: float = 20.0
+@export var grab_hold_height: float = -0.15 # Độ cao Y cố định (mức tiêu chuẩn ở tâm phòng) cho mọi vị trí cầm xúc xắc
 
-const MIN_IMPACT_SPEED: float = 1.4
-const ANGULAR_IMPACT_WEIGHT: float = 0.25
-const SHAKE_DECAY: float = 15.0
-const AUDIO_COOLDOWN_MS: int = 40
+@export_group("Two-Phase Dynamic Damping")
+@export var base_linear_damp: float = 0.04
+@export var base_angular_damp: float = 0.14
+@export var heavy_linear_damp: float = 3.8
+@export var heavy_angular_damp: float = 6.0
+@export var damp_trigger_linear_speed: float = 2.2
+@export var damp_trigger_angular_speed: float = 6.5
+@export var damp_blend_speed: float = 6.0
+@export var settle_linear_threshold: float = 0.08
+@export var settle_angular_threshold: float = 0.25
+@export var settle_hold_time: float = 0.22
+
+@export_group("Camera FOV & Shake")
+@export var grab_fov_zoom: float = 5.0
+@export var throw_fov_kick: float = 3.0
+@export var throw_fov_kick_duration: float = 0.18
+@export var result_fov_zoom: float = 12.0
+@export var result_zoom_delay: float = 0.7
+@export var fov_grab_speed: float = 8.0
+@export var fov_throw_speed: float = 16.0
+@export var fov_return_speed: float = 6.0
+@export var fov_result_speed: float = 5.5
+@export var shake_decay: float = 18.0
+
+@export_group("Impact Audio & Feedback")
+@export var min_impact_speed: float = 1.6
+@export var roll_impact_min_speed: float = 1.9
+@export var max_impact_speed_ref: float = 14.0
+@export var angular_impact_weight: float = 0.2
+@export var audio_cooldown_ms: int = 42
+@export var pitch_heavy_impact: float = 0.90
+@export var pitch_light_impact: float = 1.18
+@export var pitch_random_jitter: float = 0.05
+
+const THROW_SAMPLE_WINDOW_MS: int = 120
+const MAX_RELEASE_PAUSE_MS: int = 65
+const ARENA_HALF_EXTENTS: Vector2 = Vector2(1.30, 0.70)
+const ARENA_MIN_Y: float = -0.55
+const ARENA_MAX_Y: float = 0.55
 
 # Bộ phần thưởng dự phòng nếu chưa điền trong DiceConfig
 const DEFAULT_FACE_REWARDS: Dictionary = {
@@ -41,29 +84,43 @@ var current_dice_type: String = "1"
 var active_dice: RigidBody3D = null
 var active_face_rewards: Dictionary = DEFAULT_FACE_REWARDS.duplicate()
 
+var base_fov: float = 75.0
+var target_fov: float = 75.0
+var current_fov_speed: float = 6.0
+var throw_fov_kick_timer: float = 0.0
+
 var shake_strength: float = 0.0
-var last_sound_time: int = 0
+var last_impact_time: int = 0
+var settle_timer: float = 0.0
 
 var is_dragging: bool = false
 var is_thrown: bool = false
 var grabbed_dice: RigidBody3D = null
 var thrown_dice: RigidBody3D = null
-var grab_depth: float = 0.0
 var drag_target_pos: Vector3 = Vector3.ZERO
 var prev_drag_target_pos: Vector3 = Vector3.ZERO
 
 var frame_mouse_delta: Vector2 = Vector2.ZERO
 var mouse_velocity: Vector2 = Vector2.ZERO
 var drag_velocity: Vector3 = Vector3.ZERO
+var mouse_trail: Array[Dictionary] = []
+var last_mouse_motion_time: int = 0
 
 # Lưu vận tốc frame trước để tính xung lực va chạm ở cả góc, cạnh và mặt
 var prev_linear_velocity: Vector3 = Vector3.ZERO
 var prev_angular_velocity: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
+	if camera:
+		base_fov = camera.fov
+		target_fov = base_fov
+		current_fov_speed = fov_return_speed
+
 	active_dice = _find_dice_node()
 	if active_dice:
 		_setup_dice_collision(active_dice)
+		_reset_dice_damping(active_dice)
+		active_dice.gravity_scale = dice_gravity_scale
 		prev_linear_velocity = active_dice.linear_velocity
 		prev_angular_velocity = active_dice.angular_velocity
 	else:
@@ -77,6 +134,12 @@ func set_dice_type(type: String) -> void:
 	current_dice_type = type
 	if is_node_ready():
 		_apply_dice_config(current_dice_type)
+
+func _reset_dice_damping(dice: RigidBody3D) -> void:
+	if dice == null:
+		return
+	dice.linear_damp = base_linear_damp
+	dice.angular_damp = base_angular_damp
 
 func _find_dice_node() -> RigidBody3D:
 	if not sub_viewport:
@@ -168,11 +231,33 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_try_grab_dice(event.position)
+			_try_grab_dice(_get_viewport_mouse_pos(event.position))
 		elif is_dragging and grabbed_dice:
 			_release_dice()
 	elif event is InputEventMouseMotion and is_dragging and grabbed_dice:
 		_drag_dice(event)
+
+func _get_viewport_mouse_pos(fallback_pos: Vector2) -> Vector2:
+	if sub_viewport:
+		return sub_viewport.get_mouse_position()
+	return fallback_pos
+
+func _clamp_to_arena(pos: Vector3) -> Vector3:
+	return Vector3(
+		clamp(pos.x, -ARENA_HALF_EXTENTS.x, ARENA_HALF_EXTENTS.x),
+		clamp(pos.y, ARENA_MIN_Y, ARENA_MAX_Y),
+		clamp(pos.z, -ARENA_HALF_EXTENTS.y, ARENA_HALF_EXTENTS.y)
+	)
+
+func _project_mouse_to_grab_plane(mouse_pos: Vector2) -> Vector3:
+	var ray_origin: Vector3 = camera.project_ray_origin(mouse_pos)
+	var ray_normal: Vector3 = camera.project_ray_normal(mouse_pos)
+	var hold_y: float = clamp(grab_hold_height, ARENA_MIN_Y, ARENA_MAX_Y)
+	var grab_plane := Plane(Vector3.UP, hold_y)
+	var hit_pos = grab_plane.intersects_ray(ray_origin, ray_normal)
+	if hit_pos != null:
+		return _clamp_to_arena(hit_pos)
+	return Vector3(0.0, hold_y, 0.0)
 
 func _try_grab_dice(mouse_pos: Vector2) -> void:
 	var ray_origin = camera.project_ray_origin(mouse_pos)
@@ -186,6 +271,7 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		grabbed_dice = result.collider
 		active_dice = grabbed_dice
 		_setup_dice_collision(grabbed_dice)
+		_reset_dice_damping(grabbed_dice)
 
 		grabbed_dice.sleeping = false
 		grabbed_dice.gravity_scale = 0.0
@@ -194,52 +280,129 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		prev_linear_velocity = Vector3.ZERO
 		prev_angular_velocity = Vector3.ZERO
 
-		grab_depth = camera.global_position.distance_to(result.position) - 0.5
-		drag_target_pos = camera.project_position(mouse_pos, grab_depth)
+		drag_target_pos = _project_mouse_to_grab_plane(mouse_pos)
 		prev_drag_target_pos = drag_target_pos
 
 		frame_mouse_delta = Vector2.ZERO
 		mouse_velocity = Vector2.ZERO
 		drag_velocity = Vector3.ZERO
+		mouse_trail.clear()
+		mouse_trail.append({ "pos": mouse_pos, "time": Time.get_ticks_msec() })
+		last_mouse_motion_time = 0
+
+		# Camera FOV: thu hẹp nhẹ khi cầm để tạo cảm giác "lên dây cót"
+		throw_fov_kick_timer = 0.0
+		target_fov = base_fov - grab_fov_zoom
+		current_fov_speed = fov_grab_speed
+
+		_play_grab_sound()
+
+func _is_intentional_throw() -> bool:
+	var now := Time.get_ticks_msec()
+	# 1. Nếu người chơi đã dừng tay một nhịp ngắn trước khi nhả chuột -> thả nhẹ
+	if last_mouse_motion_time == 0 or (now - last_mouse_motion_time) > MAX_RELEASE_PAUSE_MS:
+		return false
+
+	# 2. Phải đạt đồng thời tốc độ vẩy chuột lẫn tốc độ di chuyển 3D của xúc xắc
+	if mouse_velocity.length() < min_throw_speed or drag_velocity.length() < min_throw_drag_speed:
+		return false
+
+	# 3. Phân tích quỹ đạo trong cửa sổ thời gian gần nhất để phân biệt "xoay xoay" với "vẩy ném"
+	while mouse_trail.size() > 2 and (now - mouse_trail[0]["time"]) > THROW_SAMPLE_WINDOW_MS:
+		mouse_trail.pop_front()
+
+	if mouse_trail.size() < 2:
+		return false
+
+	var first_pos: Vector2 = mouse_trail[0]["pos"]
+	var last_pos: Vector2 = mouse_trail[mouse_trail.size() - 1]["pos"]
+	var net_distance: float = first_pos.distance_to(last_pos)
+	if net_distance < min_throw_distance:
+		return false
+
+	var total_path: float = 0.0
+	for i in range(1, mouse_trail.size()):
+		total_path += (mouse_trail[i]["pos"] as Vector2).distance_to(mouse_trail[i - 1]["pos"] as Vector2)
+
+	if total_path <= 0.001:
+		return false
+
+	var straightness: float = net_distance / total_path
+	return straightness >= min_throw_straightness
 
 func _release_dice() -> void:
-	if mouse_velocity.length() >= MIN_THROW_SPEED:
+	_reset_dice_damping(grabbed_dice)
+
+	if _is_intentional_throw():
 		is_thrown = true
+		settle_timer = 0.0
 		thrown_dice = grabbed_dice
-		thrown_dice.gravity_scale = 1.0
+		thrown_dice.gravity_scale = dice_gravity_scale
 
-		thrown_dice.linear_velocity = (drag_velocity * THROW_FORCE_MULTIPLIER).limit_length(MAX_THROW_SPEED)
+		var throw_vel: Vector3 = (drag_velocity * throw_force_multiplier).limit_length(max_throw_speed)
+		# Bảo đảm đủ tốc độ ngang tối thiểu để xúc xắc bật qua nhiều mặt tường
+		var horiz_vel := Vector2(throw_vel.x, throw_vel.z)
+		var horizontal_speed := horiz_vel.length()
+		if horizontal_speed > 0.01 and horizontal_speed < min_launch_speed:
+			horiz_vel = horiz_vel.normalized() * min_launch_speed
+			throw_vel.x = horiz_vel.x
+			throw_vel.z = horiz_vel.y
+			horizontal_speed = min_launch_speed
+		# Tập trung năng lượng theo phương ngang kết hợp độ vồng vừa đủ để bay bổng mà không bị cụng trần mất đà
+		throw_vel.y = clamp(throw_vel.y + horizontal_speed * 0.14 + 0.6, 0.5, 3.8)
+		thrown_dice.linear_velocity = throw_vel
 
-		var random_torque = Vector3(randf_range(-35, 35), randf_range(-35, 35), randf_range(-35, 35))
-		thrown_dice.apply_torque(random_torque)
+		# Tạo xoáy tự nhiên theo hướng ném kết hợp xoay ngẫu nhiên dứt khoát
+		var directional_spin := Vector3(throw_vel.z, 0.0, -throw_vel.x) * 2.6
+		var random_spin := Vector3(randf_range(-20.0, 20.0), randf_range(-18.0, 18.0), randf_range(-20.0, 20.0))
+		thrown_dice.angular_velocity = directional_spin + random_spin
 
 		prev_linear_velocity = thrown_dice.linear_velocity
 		prev_angular_velocity = thrown_dice.angular_velocity
+
+		# Camera FOV: bung rộng nhanh tạo cú "kick" khi ném rồi dịu về base_fov
+		target_fov = base_fov + throw_fov_kick
+		current_fov_speed = fov_throw_speed
+		throw_fov_kick_timer = throw_fov_kick_duration
 
 		emit_signal("roll_consumed")
 	else:
 		grabbed_dice.linear_velocity = Vector3.ZERO
 		grabbed_dice.angular_velocity = Vector3.ZERO
-		grabbed_dice.gravity_scale = 1.0
+		grabbed_dice.gravity_scale = dice_gravity_scale
 		prev_linear_velocity = Vector3.ZERO
 		prev_angular_velocity = Vector3.ZERO
 
+		# Thả nhẹ không ném -> trả FOV về bình thường
+		throw_fov_kick_timer = 0.0
+		target_fov = base_fov
+		current_fov_speed = fov_return_speed
+
+	mouse_trail.clear()
 	is_dragging = false
 	grabbed_dice = null
 
 func _drag_dice(event: InputEventMouseMotion) -> void:
-	drag_target_pos = camera.project_position(event.position, grab_depth)
+	var mouse_pos := _get_viewport_mouse_pos(event.position)
+	drag_target_pos = _project_mouse_to_grab_plane(mouse_pos)
 	frame_mouse_delta += event.relative
 
-	grabbed_dice.angular_velocity.x = event.relative.y * ROTATION_SENSITIVITY
-	grabbed_dice.angular_velocity.y = event.relative.x * ROTATION_SENSITIVITY
-	grabbed_dice.angular_velocity.z = 0.0
+	var now := Time.get_ticks_msec()
+	last_mouse_motion_time = now
+	mouse_trail.append({ "pos": mouse_pos, "time": now })
+	while mouse_trail.size() > 2 and (now - mouse_trail[0]["time"]) > THROW_SAMPLE_WINDOW_MS:
+		mouse_trail.pop_front()
+
+	grabbed_dice.angular_velocity.x = event.relative.y * rotation_sensitivity
+	grabbed_dice.angular_velocity.y = event.relative.x * rotation_sensitivity
+	grabbed_dice.angular_velocity.z = -event.relative.x * (rotation_sensitivity * 0.35)
 
 func _setup_dice_collision(dice: RigidBody3D) -> void:
 	dice.contact_monitor = true
 	dice.max_contacts_reported = 8
-	if not dice.body_entered.is_connected(_on_dice_body_entered):
-		dice.body_entered.connect(_on_dice_body_entered.bind(dice))
+	var bound_callable := _on_dice_body_entered.bind(dice)
+	if not dice.body_entered.is_connected(bound_callable):
+		dice.body_entered.connect(bound_callable)
 
 func _on_dice_body_entered(_body: Node, dice: RigidBody3D) -> void:
 	if is_dragging:
@@ -253,15 +416,16 @@ func _on_dice_body_entered(_body: Node, dice: RigidBody3D) -> void:
 	_trigger_impact_feedback(dice, impact_speed)
 
 func _trigger_impact_feedback(dice: RigidBody3D, impact_speed: float) -> void:
-	if impact_speed < MIN_IMPACT_SPEED:
+	if impact_speed < min_impact_speed:
 		return
 
 	var current_time := Time.get_ticks_msec()
-	if current_time - last_sound_time < AUDIO_COOLDOWN_MS:
+	if current_time - last_impact_time < audio_cooldown_ms:
 		return
-	last_sound_time = current_time
+	last_impact_time = current_time
 
-	shake_strength = clamp(impact_speed * 0.025, 0.05, 0.3)
+	# Rung camera sắc nét theo lực va chạm, thể hiện độ đầm của xúc xắc trong phòng lớn
+	shake_strength = max(shake_strength, clamp(impact_speed * 0.02, 0.018, 0.16))
 	if impact_particles:
 		impact_particles.global_position = dice.global_position
 		impact_particles.restart()
@@ -269,37 +433,109 @@ func _trigger_impact_feedback(dice: RigidBody3D, impact_speed: float) -> void:
 
 	_play_impact_sound(impact_speed)
 
+func _play_grab_sound() -> void:
+	if impact_sounds.is_empty() or impact_audio == null:
+		return
+	impact_audio.stream = impact_sounds.pick_random()
+	impact_audio.pitch_scale = randf_range(1.18, 1.32)
+	impact_audio.volume_db = -14.0
+	impact_audio.play()
+
 func _play_impact_sound(impact_speed: float) -> void:
 	if impact_sounds.is_empty() or impact_audio == null:
 		return
 
 	impact_audio.stream = impact_sounds.pick_random()
-	impact_audio.pitch_scale = randf_range(0.88, 1.15)
 
-	var clamped_speed = clamp(impact_speed, MIN_IMPACT_SPEED, 15.0)
-	impact_audio.volume_db = remap(clamped_speed, MIN_IMPACT_SPEED, 15.0, -14.0, 0.0)
+	# Đập mạnh nghe trầm & đầm (~0.85–0.95), lăn cạnh nhẹ lúc sắp dừng nghe thanh & cao (~1.10–1.25)
+	var speed_t: float = clamp(
+		inverse_lerp(min_impact_speed, max_impact_speed_ref, impact_speed),
+		0.0,
+		1.0
+	)
+	var base_pitch: float = lerp(pitch_light_impact, pitch_heavy_impact, speed_t)
+	impact_audio.pitch_scale = clamp(
+		base_pitch + randf_range(-pitch_random_jitter, pitch_random_jitter),
+		0.75,
+		1.4
+	)
+	impact_audio.volume_db = lerp(-16.0, 1.0, speed_t)
 
 	impact_audio.play()
 
+func _update_dynamic_damping(dice: RigidBody3D, delta: float) -> void:
+	var lin_speed: float = dice.linear_velocity.length()
+	var ang_speed: float = dice.angular_velocity.length()
+	var blend_alpha: float = 1.0 - exp(-damp_blend_speed * delta)
+
+	if lin_speed < damp_trigger_linear_speed and ang_speed < damp_trigger_angular_speed:
+		# Pha tốc độ thấp: tăng dần damping theo mức độ chậm lại để xúc xắc đầm, bám sàn và dừng gọn
+		var lin_factor: float = 1.0 - clamp(lin_speed / max(damp_trigger_linear_speed, 0.001), 0.0, 1.0)
+		var ang_factor: float = 1.0 - clamp(ang_speed / max(damp_trigger_angular_speed, 0.001), 0.0, 1.0)
+		var slow_factor: float = max(lin_factor, ang_factor)
+
+		var target_lin_damp: float = lerp(base_linear_damp, heavy_linear_damp, slow_factor)
+		var target_ang_damp: float = lerp(base_angular_damp, heavy_angular_damp, slow_factor)
+		dice.linear_damp = lerp(dice.linear_damp, target_lin_damp, blend_alpha)
+		dice.angular_damp = lerp(dice.angular_damp, target_ang_damp, blend_alpha)
+	else:
+		# Pha tốc độ cao: giữ damping thấp để nảy giòn và giữ đà bật đa tường
+		dice.linear_damp = lerp(dice.linear_damp, base_linear_damp, blend_alpha)
+		dice.angular_damp = lerp(dice.angular_damp, base_angular_damp, blend_alpha)
+
 func _process(delta: float) -> void:
-	if shake_strength > 0.005:
+	if camera == null:
+		return
+
+	# 1. Nội suy Camera FOV theo trạng thái (frame-rate independent, độc lập với h_offset/v_offset)
+	if throw_fov_kick_timer > 0.0:
+		throw_fov_kick_timer -= delta
+		if throw_fov_kick_timer <= 0.0 and is_thrown and thrown_dice != null:
+			target_fov = base_fov
+			current_fov_speed = fov_return_speed
+
+	var fov_alpha: float = 1.0 - exp(-current_fov_speed * delta)
+	camera.fov = lerp(camera.fov, target_fov, fov_alpha)
+
+	# 2. Rung camera bằng h_offset & v_offset
+	if shake_strength > 0.002:
 		camera.h_offset = randf_range(-shake_strength, shake_strength)
 		camera.v_offset = randf_range(-shake_strength, shake_strength)
-		shake_strength = lerp(shake_strength, 0.0, SHAKE_DECAY * delta)
+		shake_strength = lerp(shake_strength, 0.0, 1.0 - exp(-shake_decay * delta))
 	else:
+		shake_strength = 0.0
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 
 func _physics_process(delta: float) -> void:
+	if is_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if grabbed_dice != null:
+			_release_dice()
+		else:
+			is_dragging = false
+
 	if is_thrown and thrown_dice != null:
 		if thrown_dice.sleeping:
 			_on_dice_stopped()
+		else:
+			_update_dynamic_damping(thrown_dice, delta)
+			if not thrown_dice.get_colliding_bodies().is_empty() \
+					and thrown_dice.linear_velocity.length() < settle_linear_threshold \
+					and thrown_dice.angular_velocity.length() < settle_angular_threshold:
+				settle_timer += delta
+				if settle_timer >= settle_hold_time:
+					thrown_dice.linear_velocity = Vector3.ZERO
+					thrown_dice.angular_velocity = Vector3.ZERO
+					thrown_dice.sleeping = true
+					_on_dice_stopped()
+			else:
+				settle_timer = 0.0
 
 	if is_dragging and grabbed_dice != null:
 		var direction = drag_target_pos - grabbed_dice.global_position
-		grabbed_dice.linear_velocity = direction * DRAG_SPEED
+		grabbed_dice.linear_velocity = (direction * drag_speed).limit_length(max_drag_speed)
 
-		var weight = min(delta * VELOCITY_SMOOTHING, 1.0)
+		var weight = min(delta * velocity_smoothing, 1.0)
 		var instant_mouse_vel = frame_mouse_delta / delta
 		mouse_velocity = mouse_velocity.lerp(instant_mouse_vel, weight)
 		frame_mouse_delta = Vector2.ZERO
@@ -308,12 +544,13 @@ func _physics_process(delta: float) -> void:
 		drag_velocity = drag_velocity.lerp(instant_drag_vel, weight)
 		prev_drag_target_pos = drag_target_pos
 	elif active_dice != null and not active_dice.sleeping:
-		# Bắt mọi cú đập góc/cạnh hoặc lật mặt khi xúc xắc vẫn đang tiếp xúc sàn/tường
+		# Bắt mọi cú đập góc/cạnh hoặc lật mặt đủ mạnh khi xúc xắc vẫn đang tiếp xúc sàn/tường
 		if not active_dice.get_colliding_bodies().is_empty():
 			var linear_delta: float = (active_dice.linear_velocity - prev_linear_velocity).length()
-			var angular_delta: float = (active_dice.angular_velocity - prev_angular_velocity).length() * ANGULAR_IMPACT_WEIGHT
+			var angular_delta: float = (active_dice.angular_velocity - prev_angular_velocity).length() * angular_impact_weight
 			var total_impact: float = linear_delta + angular_delta
-			_trigger_impact_feedback(active_dice, total_impact)
+			if total_impact >= roll_impact_min_speed:
+				_trigger_impact_feedback(active_dice, total_impact)
 
 		prev_linear_velocity = active_dice.linear_velocity
 		prev_angular_velocity = active_dice.angular_velocity
@@ -339,11 +576,18 @@ func _on_dice_stopped() -> void:
 	var stopped_dice = thrown_dice
 	thrown_dice = null
 
+	# Zoom cận vào kết quả trong ~0.7s trước khi bật Popup phần thưởng
+	throw_fov_kick_timer = 0.0
+	target_fov = base_fov - result_fov_zoom
+	current_fov_speed = fov_result_speed
+
 	var winning_face = _get_top_face_name(stopped_dice)
 	var final_reward = active_face_rewards.get(winning_face, "Không xác định được mặt xúc xắc")
+
+	await get_tree().create_timer(result_zoom_delay).timeout
 
 	print("Loại roll: ", current_dice_type, " | Mặt ngửa: ", winning_face, " -> Phần thưởng: ", final_reward)
 	emit_signal("roll_finished", final_reward)
 
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.0).timeout
 	queue_free()

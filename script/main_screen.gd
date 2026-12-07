@@ -222,7 +222,7 @@ func _play_sidebar_audio(stream: AudioStream) -> void:
 	reward_audio.pitch_scale = 1.0
 	reward_audio.play()
 
-func _play_tier3_fill_segment(old_ratio: float, duration: float) -> void:
+func _play_tier3_fill_segment(_old_ratio: float, duration: float) -> void:
 	if tier3_refill_sound == null or tier3_audio == null:
 		return
 	if _audio_fade_tween and _audio_fade_tween.is_running():
@@ -230,13 +230,16 @@ func _play_tier3_fill_segment(old_ratio: float, duration: float) -> void:
 
 	tier3_audio.stream = tier3_refill_sound
 	tier3_audio.volume_db = 0.0
-	tier3_audio.pitch_scale = tier3_fill_pitch
+	var random_pitch := randf_range(0.92, 1.22)
+	tier3_audio.pitch_scale = random_pitch
 
-	var start_time: float = clamp(old_ratio, 0.0, 0.95) * FILL_AUDIO_MAX_TIME
-	tier3_audio.play(start_time)
+	var effective_duration := duration * random_pitch
+	var max_start := maxf(0.0, FILL_AUDIO_MAX_TIME - effective_duration - 0.05)
+	var random_start := randf_range(0.0, max_start)
+	tier3_audio.play(random_start)
 
 	_audio_fade_tween = create_tween()
-	_audio_fade_tween.tween_interval(max(duration - 0.08, 0.05))
+	_audio_fade_tween.tween_interval(maxf(duration - 0.08, 0.05))
 	_audio_fade_tween.tween_property(tier3_audio, "volume_db", -40.0, 0.08)
 	_audio_fade_tween.tween_callback(tier3_audio.stop)
 

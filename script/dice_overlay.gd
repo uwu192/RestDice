@@ -95,6 +95,7 @@ const DEFAULT_FACE_REWARDS: Dictionary = {
 var current_dice_type: String = "1"
 var active_dice: RigidBody3D = null
 var aura_light: OmniLight3D = null
+var charge_particles: GPUParticles3D = null
 var aura_tween: Tween = null
 var aura_throw_initial_linear: float = 1.0
 var aura_throw_initial_angular: float = 1.0
@@ -141,6 +142,7 @@ func _ready() -> void:
 	active_dice = _find_dice_node()
 	if active_dice:
 		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
+		charge_particles = active_dice.get_node_or_null("ChargeParticles") as GPUParticles3D
 		_setup_dice_collision(active_dice)
 		_reset_dice_damping(active_dice)
 		active_dice.gravity_scale = dice_gravity_scale
@@ -223,6 +225,8 @@ func _apply_dice_config(type: String) -> void:
 
 	if aura_light == null:
 		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
+	if charge_particles == null:
+		charge_particles = active_dice.get_node_or_null("ChargeParticles") as GPUParticles3D
 	if aura_light:
 		if aura_tween and aura_tween.is_running():
 			aura_tween.kill()
@@ -230,6 +234,8 @@ func _apply_dice_config(type: String) -> void:
 		aura_light.light_energy = 0.0
 		aura_light.light_color = aura_color_cyan
 		aura_throw_progress = 0.0
+	if charge_particles:
+		charge_particles.emitting = false
 
 	var dice_mesh := _find_dice_mesh(active_dice)
 	if dice_mesh == null or dice_mesh.mesh == null:
@@ -328,6 +334,9 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		target_fov = base_fov - grab_fov_zoom
 		current_fov_speed = fov_grab_speed
 
+		if current_dice_type == "3" and charge_particles != null:
+			charge_particles.emitting = true
+
 		_play_grab_sound()
 
 func _is_intentional_throw() -> bool:
@@ -417,6 +426,9 @@ func _release_dice() -> void:
 		throw_fov_kick_timer = 0.0
 		target_fov = base_fov
 		current_fov_speed = fov_return_speed
+
+	if charge_particles != null:
+		charge_particles.emitting = false
 
 	mouse_trail.clear()
 	is_dragging = false

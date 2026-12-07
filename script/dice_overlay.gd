@@ -7,6 +7,7 @@ signal roll_finished(reward_name: String)
 @onready var sub_viewport: SubViewport = $SubViewportContainer/SubViewport
 @onready var impact_particles: GPUParticles3D = $SubViewportContainer/SubViewport/ImpactParticles
 @onready var impact_audio: AudioStreamPlayer = $ImpactAudio
+@onready var tier3_vignette: TextureRect = get_node_or_null("Tier3Vignette") as TextureRect
 
 @export var impact_sounds: Array[AudioStream] = []
 
@@ -75,6 +76,14 @@ signal roll_finished(reward_name: String)
 @export var target_energy: float = 1.5
 @export_range(0.0, 1.0, 0.05) var aura_grab_ratio: float = 0.30
 @export_range(0.0, 1.0, 0.05) var aura_throw_start_ratio: float = 0.50
+@export var aura_throw_pulse_speed: float = 14.0
+@export_range(0.0, 0.5, 0.02) var aura_throw_pulse_amplitude: float = 0.16
+
+@export_group("Tier 3 Atmosphere")
+@export var tier3_light_energy: float = 0.25
+@export var tier3_ambient_energy: float = 0.3
+@export var tier3_vignette_alpha: float = 0.6
+@export var atmosphere_transition_time: float = 0.4
 
 const THROW_SAMPLE_WINDOW_MS: int = 120
 const MAX_RELEASE_PAUSE_MS: int = 65
@@ -101,7 +110,15 @@ var aura_tween: Tween = null
 var aura_throw_initial_linear: float = 1.0
 var aura_throw_initial_angular: float = 1.0
 var aura_throw_progress: float = 0.0
+var aura_pulse_time: float = 0.0
+var aura_post_stop_base_energy: float = -1.0
 var active_face_rewards: Dictionary = DEFAULT_FACE_REWARDS.duplicate()
+
+var directional_light: DirectionalLight3D = null
+var world_environment: WorldEnvironment = null
+var base_light_energy: float = 1.0
+var base_ambient_energy: float = 1.0
+var _atmosphere_tween: Tween = null
 
 var base_fov: float = 75.0
 var target_fov: float = 75.0
@@ -152,6 +169,8 @@ func _ready() -> void:
 		prev_angular_velocity = active_dice.angular_velocity
 	else:
 		push_warning("Không tìm thấy RigidBody3D xúc xắc trong SubViewport!")
+
+	_setup_tier3_atmosphere()
 
 	# Áp dụng loại xúc xắc đã được truyền vào từ MainScreen trước khi add_child
 	_apply_dice_config(current_dice_type)
@@ -208,6 +227,7 @@ func _find_surface_index_by_name(mesh: Mesh, target_name: String) -> int:
 
 func _apply_dice_config(type: String) -> void:
 	active_face_rewards = DEFAULT_FACE_REWARDS.duplicate()
+	_apply_tier3_atmosphere(type == "3")
 
 	var config: DiceConfig = _get_config_for_type(type)
 	if config == null:
@@ -237,6 +257,8 @@ func _apply_dice_config(type: String) -> void:
 		aura_light.light_energy = 0.0
 		aura_light.light_color = aura_color_cyan
 		aura_throw_progress = 0.0
+		aura_pulse_time = 0.0
+		aura_post_stop_base_energy = -1.0
 	if charge_particles:
 		charge_particles.emitting = false
 
@@ -413,6 +435,8 @@ func _release_dice() -> void:
 			aura_throw_initial_linear = max(thrown_dice.linear_velocity.length(), 0.001)
 			aura_throw_initial_angular = max(thrown_dice.angular_velocity.length(), 0.001)
 			aura_throw_progress = 0.0
+			aura_pulse_time = 0.0
+			aura_post_stop_base_energy = -1.0
 			aura_light.light_energy = max(aura_light.light_energy, target_energy * aura_throw_start_ratio)
 
 		# Camera FOV: bung rộng nhanh tạo cú "kick" khi ném rồi dịu về base_fov
@@ -585,13 +609,15 @@ func _process(delta: float) -> void:
 			if charge_process_material != null:
 				charge_process_material.color = charge_process_material.color.lerp(face_color, color_alpha)
 		elif is_thrown and not active_dice.sleeping:
-			# Đã ném -> tăng dần từ 50% lên 100% khi xúc xắc chậm dần tới lúc dừng hẳn
+			# Đã ném -> tăng dần từ 50% lên 100% kèm nhấp nháy ánh sáng nhẹ trong lúc lăn
 			var lin_ratio: float = clamp(active_dice.linear_velocity.length() / aura_throw_initial_linear, 0.0, 1.0)
 			var ang_ratio: float = clamp(active_dice.angular_velocity.length() / aura_throw_initial_angular, 0.0, 1.0)
 			var stop_progress: float = 1.0 - (0.5 * lin_ratio + 0.5 * ang_ratio)
 			aura_throw_progress = max(aura_throw_progress, clamp(stop_progress, 0.0, 1.0))
 
-			var desired_energy: float = lerp(target_energy * aura_throw_start_ratio, target_energy, aura_throw_progress)
+			aura_pulse_time += delta * aura_throw_pulse_speed
+			var pulse_multiplier: float = 1.0 + sin(aura_pulse_time) * aura_throw_pulse_amplitude
+			var desired_energy: float = lerp(target_energy * aura_throw_start_ratio, target_energy, aura_throw_progress) * pulse_multiplier
 			aura_light.light_energy = lerp(aura_light.light_energy, desired_energy, energy_alpha)
 
 			# Chỉ đổi màu theo mặt ngửa khi tốc độ xoay dưới ngưỡng để tránh chớp nháy
@@ -599,6 +625,12 @@ func _process(delta: float) -> void:
 				var top_face: String = _get_top_face_name(active_dice)
 				var target_color: Color = _get_aura_color_for_face(top_face)
 				aura_light.light_color = aura_light.light_color.lerp(target_color, color_alpha)
+		elif is_thrown and aura_post_stop_base_energy > 0.0 and (aura_tween == null or not aura_tween.is_running()):
+			# Duy trì nhấp nháy ánh sáng nhẹ sau khi dừng cho đến khi scene dice_overlay được tắt
+			aura_pulse_time += delta * aura_throw_pulse_speed
+			var pulse_multiplier: float = 1.0 + sin(aura_pulse_time) * aura_throw_pulse_amplitude
+			var desired_energy: float = aura_post_stop_base_energy * pulse_multiplier
+			aura_light.light_energy = lerp(aura_light.light_energy, desired_energy, energy_alpha)
 		elif not is_thrown:
 			# Chưa ném / vừa thả nhẹ -> tắt dần về 0%
 			aura_light.light_energy = lerp(aura_light.light_energy, 0.0, energy_alpha)
@@ -718,25 +750,111 @@ func _finalize_aura_light(winning_face: String, reward_name: String) -> void:
 	aura_light.visible = true
 	aura_light.light_color = _get_aura_color_for_face(winning_face)
 	aura_light.light_energy = target_energy
+	aura_post_stop_base_energy = -1.0
 	aura_tween = create_tween()
 
+	var resting_energy: float = target_energy
 	if winning_face == "Face6" or "jackpot" in reward_name.to_lower():
-		# Jackpot: nháy sáng mạnh rồi giữ rực rỡ
+		# Jackpot: nháy sáng mạnh rồi giữ rực rỡ và tiếp tục nhấp nháy nhẹ
+		resting_energy = target_energy * 2
 		aura_tween.tween_property(aura_light, "light_energy", target_energy * 3.2, 0.12)\
 			.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		aura_tween.tween_property(aura_light, "light_energy", target_energy * 1.1, 0.16)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		aura_tween.tween_property(aura_light, "light_energy", target_energy * 2.6, 0.12)\
 			.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		aura_tween.tween_property(aura_light, "light_energy", target_energy * 1.4, 0.35)\
+		aura_tween.tween_property(aura_light, "light_energy", resting_energy, 0.35)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	elif winning_face == "Face1":
-		# Mặt 1: chớp đỏ mạnh rồi tắt dần
+		# Mặt 1: chớp đỏ mạnh rồi hạ xuống mức đỏ mờ nhấp nháy nhẹ
+		resting_energy = target_energy * 0.35
 		aura_tween.tween_property(aura_light, "light_energy", target_energy * 2.4, 0.08)\
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		aura_tween.tween_property(aura_light, "light_energy", 0.0, 0.65)\
+		aura_tween.tween_property(aura_light, "light_energy", resting_energy, 0.65)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	else:
-		# Các mặt thường: giữ ổn định ở target_energy
-		aura_tween.tween_property(aura_light, "light_energy", target_energy, 0.25)\
+		# Các mặt thường: ổn định ở target_energy rồi tiếp tục nhấp nháy nhẹ
+		resting_energy = target_energy
+		aura_tween.tween_property(aura_light, "light_energy", resting_energy, 0.25)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	aura_tween.tween_callback(func():
+		aura_post_stop_base_energy = resting_energy
+	)
+
+func _setup_tier3_atmosphere() -> void:
+	if sub_viewport:
+		world_environment = sub_viewport.get_node_or_null("WorldEnvironment") as WorldEnvironment
+		if world_environment == null:
+			var envs := sub_viewport.find_children("*", "WorldEnvironment", true, false)
+			if not envs.is_empty():
+				world_environment = envs[0] as WorldEnvironment
+
+		var dir_lights := sub_viewport.find_children("*", "DirectionalLight3D", true, false)
+		if not dir_lights.is_empty():
+			directional_light = dir_lights[0] as DirectionalLight3D
+
+	if directional_light == null:
+		var root_dir_lights := find_children("*", "DirectionalLight3D", true, false)
+		if not root_dir_lights.is_empty():
+			directional_light = root_dir_lights[0] as DirectionalLight3D
+
+	if directional_light:
+		base_light_energy = directional_light.light_energy
+
+	if world_environment and world_environment.environment:
+		world_environment.environment = world_environment.environment.duplicate() as Environment
+		base_ambient_energy = world_environment.environment.ambient_light_energy
+
+	if tier3_vignette:
+		tier3_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if tier3_vignette.texture == null:
+			var grad := Gradient.new()
+			grad.offsets = PackedFloat32Array([0.35, 1.0])
+			grad.colors = PackedColorArray([
+				Color(0.0, 0.0, 0.0, 0.0),
+				Color(0.0, 0.0, 0.0, 1.0)
+			])
+			var tex := GradientTexture2D.new()
+			tex.gradient = grad
+			tex.width = 256
+			tex.height = 256
+			tex.fill = GradientTexture2D.FILL_RADIAL
+			tex.fill_from = Vector2(0.5, 0.5)
+			tex.fill_to = Vector2(0.5, 0.0)
+			tier3_vignette.texture = tex
+		tier3_vignette.modulate.a = 0.0
+		tier3_vignette.visible = false
+
+func _apply_tier3_atmosphere(is_tier3: bool) -> void:
+	if _atmosphere_tween and _atmosphere_tween.is_running():
+		_atmosphere_tween.kill()
+
+	var has_env := world_environment != null and world_environment.environment != null
+	if directional_light == null and not has_env and tier3_vignette == null:
+		return
+
+	_atmosphere_tween = create_tween().set_parallel(true)
+
+	if directional_light:
+		var target_light := tier3_light_energy if is_tier3 else base_light_energy
+		_atmosphere_tween.tween_property(directional_light, "light_energy", target_light, atmosphere_transition_time)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	if has_env:
+		var target_ambient := tier3_ambient_energy if is_tier3 else base_ambient_energy
+		_atmosphere_tween.tween_property(world_environment.environment, "ambient_light_energy", target_ambient, atmosphere_transition_time)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	if tier3_vignette:
+		if is_tier3:
+			tier3_vignette.visible = true
+			_atmosphere_tween.tween_property(tier3_vignette, "modulate:a", tier3_vignette_alpha, atmosphere_transition_time)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		else:
+			_atmosphere_tween.tween_property(tier3_vignette, "modulate:a", 0.0, atmosphere_transition_time)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_atmosphere_tween.chain().tween_callback(func():
+				if tier3_vignette:
+					tier3_vignette.visible = false
+			)

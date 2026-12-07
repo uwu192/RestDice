@@ -96,6 +96,7 @@ var current_dice_type: String = "1"
 var active_dice: RigidBody3D = null
 var aura_light: OmniLight3D = null
 var charge_particles: GPUParticles3D = null
+var charge_process_material: ParticleProcessMaterial = null
 var aura_tween: Tween = null
 var aura_throw_initial_linear: float = 1.0
 var aura_throw_initial_angular: float = 1.0
@@ -143,6 +144,7 @@ func _ready() -> void:
 	if active_dice:
 		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
 		charge_particles = active_dice.get_node_or_null("ChargeParticles") as GPUParticles3D
+		_setup_charge_particles_material()
 		_setup_dice_collision(active_dice)
 		_reset_dice_damping(active_dice)
 		active_dice.gravity_scale = dice_gravity_scale
@@ -227,6 +229,7 @@ func _apply_dice_config(type: String) -> void:
 		aura_light = active_dice.get_node_or_null("AuraLight") as OmniLight3D
 	if charge_particles == null:
 		charge_particles = active_dice.get_node_or_null("ChargeParticles") as GPUParticles3D
+	_setup_charge_particles_material()
 	if aura_light:
 		if aura_tween and aura_tween.is_running():
 			aura_tween.kill()
@@ -335,6 +338,9 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 		current_fov_speed = fov_grab_speed
 
 		if current_dice_type == "3" and charge_particles != null:
+			var grab_face_color: Color = _get_aura_color_for_face(_get_top_face_name(grabbed_dice))
+			if charge_process_material != null:
+				charge_process_material.color = grab_face_color
 			charge_particles.emitting = true
 
 		_play_grab_sound()
@@ -570,11 +576,14 @@ func _process(delta: float) -> void:
 		var color_alpha: float = 1.0 - exp(-color_lerp_speed * delta)
 
 		if is_dragging:
-			# Cầm xúc xắc lên -> bật ánh sáng ở mức 30%
+			# Cầm xúc xắc lên -> bật ánh sáng ở mức 30% và đổi màu particle theo mặt chính diện đang cầm
 			var grab_energy: float = target_energy * aura_grab_ratio
 			aura_light.light_energy = lerp(aura_light.light_energy, grab_energy, energy_alpha)
 			var top_face: String = _get_top_face_name(active_dice)
-			aura_light.light_color = aura_light.light_color.lerp(_get_aura_color_for_face(top_face), color_alpha)
+			var face_color: Color = _get_aura_color_for_face(top_face)
+			aura_light.light_color = aura_light.light_color.lerp(face_color, color_alpha)
+			if charge_process_material != null:
+				charge_process_material.color = charge_process_material.color.lerp(face_color, color_alpha)
 		elif is_thrown and not active_dice.sleeping:
 			# Đã ném -> tăng dần từ 50% lên 100% khi xúc xắc chậm dần tới lúc dừng hẳn
 			var lin_ratio: float = clamp(active_dice.linear_velocity.length() / aura_throw_initial_linear, 0.0, 1.0)
@@ -685,6 +694,13 @@ func _on_dice_stopped() -> void:
 
 	await get_tree().create_timer(2.0).timeout
 	queue_free()
+
+func _setup_charge_particles_material() -> void:
+	if charge_particles == null or charge_process_material != null:
+		return
+	if charge_particles.process_material is ParticleProcessMaterial:
+		charge_process_material = charge_particles.process_material.duplicate() as ParticleProcessMaterial
+		charge_particles.process_material = charge_process_material
 
 func _get_aura_color_for_face(face_name: String) -> Color:
 	match face_name:

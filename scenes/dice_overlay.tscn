@@ -64,7 +64,7 @@ shading_mode = 0
 
 [sub_resource type="Gradient" id="Gradient_charge_color"]
 offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.75, 0.98, 1, 1, 0, 0.9607843, 1, 0.85, 0, 0.9607843, 1, 0)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.85, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_charge_color"]
 gradient = SubResource("Gradient_charge_color")
@@ -85,6 +85,7 @@ radial_accel_max = -0.8
 scale_min = 0.5
 scale_max = 1.0
 scale_curve = SubResource("CurveTexture_charge_scale")
+color = Color(0, 0.9607843, 1, 1)
 color_ramp = SubResource("GradientTexture1D_charge_color")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_charge_quad"]

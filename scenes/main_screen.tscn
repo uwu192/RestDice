@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://dwwpifj10sx88" path="res://script/save_manager.gd" id="2_lushf"]
 [ext_resource type="AudioStream" uid="uid://cja72mmskjuuu" path="res://material/Audio/SFX/Win/JackPot_Win_1.mp3" id="3_23dc1"]
 [ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_w87pm"]
-[ext_resource type="AudioStream" path="res://material/Audio/SFX/Win/win1_sfx.mp3" id="4_lushf"]
 
 [sub_resource type="Gradient" id="Gradient_lushf"]
 offsets = PackedFloat32Array(0, 0.018292682, 1)
@@ -296,7 +295,6 @@ text = "Nhận thưởng!"
 
 [node name="RewardAudio" type="AudioStreamPlayer" parent="." unique_id=1043338578]
 unique_name_in_owner = true
-stream = ExtResource("4_lushf")
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]

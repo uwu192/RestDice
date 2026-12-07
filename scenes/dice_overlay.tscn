@@ -117,8 +117,9 @@ impact_sounds = Array[AudioStream]([ExtResource("2_ht2ip"), ExtResource("3_4u1ni
 tier_1_config = SubResource("Resource_650uu")
 tier_2_config = SubResource("Resource_ynh3x")
 tier_3_config = SubResource("Resource_40yhe")
-aura_throw_start_ratio = 1.0
+aura_throw_start_ratio = 0.8
 aura_throw_pulse_speed = 13.965
+aura_throw_pulse_amplitude = 0.36
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1296577548]
 layout_mode = 0

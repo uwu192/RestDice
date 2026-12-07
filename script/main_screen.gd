@@ -16,6 +16,8 @@ var username: String = "Đang tải..."
 
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
+const FILL_AUDIO_MAX_TIME: float = 1.55
+const CHIME_START_TIME: float = 1.58
 
 # Cấu hình nhanh âm thanh và màu sắc ngay ngoài bảng Inspector
 @export_group("Reward Popup Effects")
@@ -31,6 +33,8 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 @export var tier2_roll_points: int = 3
 @export var tier3_fill_sound: AudioStream
 @export var tier3_unlock_sound: AudioStream
+@export var tier3_refill_sound: AudioStream
+@export var tier3_fill_pitch: float = 1.2
 @export var near_full_ratio: float = 0.8
 @export var near_full_tint: Color = Color("#00f5ff")
 @export var tier3_orb_texture: Texture2D
@@ -43,6 +47,7 @@ const DICE_OVERLAY_SCENE = preload("res://scenes/dice_overlay.tscn")
 @onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
 @onready var tier3_progress_bar: ProgressBar = %Tier3ProgressBar
 @onready var tier3_progress_label: Label = %Tier3ProgressLabel
+@onready var tier3_audio: AudioStreamPlayer = %Tier3Audio
 
 # Các node của Popup phần thưởng (dùng Unique Name %)
 @onready var reward_popup_overlay: ColorRect = get_node_or_null("%RewardPopupOverlay")
@@ -61,6 +66,7 @@ var displayed_tier3_progress: int = 0
 var _sidebar_fill_tween: Tween = null
 var _near_full_tween: Tween = null
 var _tier3_button_punch_tween: Tween = null
+var _audio_fade_tween: Tween = null
 var _fallback_orb_texture: Texture2D = null
 var popup_stylebox: StyleBoxFlat = null
 var default_reward_stream: AudioStream = null
@@ -216,6 +222,35 @@ func _play_sidebar_audio(stream: AudioStream) -> void:
 	reward_audio.pitch_scale = 1.0
 	reward_audio.play()
 
+func _play_tier3_fill_segment(old_ratio: float, duration: float) -> void:
+	if tier3_refill_sound == null or tier3_audio == null:
+		return
+	if _audio_fade_tween and _audio_fade_tween.is_running():
+		_audio_fade_tween.kill()
+
+	tier3_audio.stream = tier3_refill_sound
+	tier3_audio.volume_db = 0.0
+	tier3_audio.pitch_scale = tier3_fill_pitch
+
+	var start_time: float = clamp(old_ratio, 0.0, 0.95) * FILL_AUDIO_MAX_TIME
+	tier3_audio.play(start_time)
+
+	_audio_fade_tween = create_tween()
+	_audio_fade_tween.tween_interval(max(duration - 0.08, 0.05))
+	_audio_fade_tween.tween_property(tier3_audio, "volume_db", -40.0, 0.08)
+	_audio_fade_tween.tween_callback(tier3_audio.stop)
+
+func _play_tier3_chime() -> void:
+	if tier3_refill_sound == null or tier3_audio == null:
+		return
+	if _audio_fade_tween and _audio_fade_tween.is_running():
+		_audio_fade_tween.kill()
+
+	tier3_audio.stream = tier3_refill_sound
+	tier3_audio.volume_db = 0.0
+	tier3_audio.pitch_scale = 1.0
+	tier3_audio.play(CHIME_START_TIME)
+
 func _play_pending_tier3_animation(points: int) -> void:
 	if points <= 0 or not tier3_progress_bar:
 		displayed_tier3_progress = tier3_progress
@@ -239,12 +274,19 @@ func _play_pending_tier3_animation(points: int) -> void:
 
 	if target_total >= tier3_max_points:
 		while simulated_progress + remaining_points >= tier3_max_points:
+			var segment_old_ratio: float = float(simulated_progress) / float(max(tier3_max_points, 1))
 			var points_to_full: int = tier3_max_points - simulated_progress
 			remaining_points -= points_to_full
 			simulated_progress = 0
 
-			# 1. Dâng đầy tới mốc tối đa
-			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_max_points), 0.35)\
+			# 1. Dâng đầy tới mốc tối đa (đồng bộ âm thanh nạp 0.4s)
+			_sidebar_fill_tween.tween_callback(func():
+				if tier3_refill_sound != null:
+					_play_tier3_fill_segment(segment_old_ratio, 0.4)
+				else:
+					_play_sidebar_audio(tier3_fill_sound)
+			)
+			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_max_points), 0.4)\
 				.set_trans(Tween.TRANS_CUBIC)\
 				.set_ease(Tween.EASE_OUT)
 			# 2. Nháy sáng bình và phóng hạt năng lượng sang nút chọn xúc xắc Tier 3
@@ -253,7 +295,10 @@ func _play_pending_tier3_animation(points: int) -> void:
 					tier3_progress_label.text = "%d / %d" % [tier3_max_points, tier3_max_points]
 				tier3_progress_bar.modulate = Color(1.8, 1.8, 1.8, 1.0)
 				_spawn_tier3_energy_orbs(func():
-					_play_sidebar_audio(tier3_unlock_sound)
+					if tier3_refill_sound != null:
+						_play_tier3_chime()
+					else:
+						_play_sidebar_audio(tier3_unlock_sound)
 					_update_ui()
 				)
 			)
@@ -266,19 +311,20 @@ func _play_pending_tier3_animation(points: int) -> void:
 				tier3_progress_bar.value = 0.0
 			)
 
-		# 4. Đổ nốt phần điểm dư còn lại lên mức tier3_progress hiện tại
+		# 4. Đổ nốt phần điểm dư còn lại lên mức tier3_progress hiện tại (giữ im lặng để không cắt ngang tiếng chuông)
 		if tier3_progress > 0:
-			_sidebar_fill_tween.tween_callback(func():
-				_play_sidebar_audio(tier3_fill_sound)
-			)
 			_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.3)\
 				.set_trans(Tween.TRANS_CUBIC)\
 				.set_ease(Tween.EASE_OUT)
 	else:
+		var old_ratio: float = float(displayed_tier3_progress) / float(max(tier3_max_points, 1))
 		_sidebar_fill_tween.tween_callback(func():
-			_play_sidebar_audio(tier3_fill_sound)
+			if tier3_refill_sound != null:
+				_play_tier3_fill_segment(old_ratio, 0.45)
+			else:
+				_play_sidebar_audio(tier3_fill_sound)
 		)
-		_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.35)\
+		_sidebar_fill_tween.tween_property(tier3_progress_bar, "value", float(tier3_progress), 0.45)\
 			.set_trans(Tween.TRANS_CUBIC)\
 			.set_ease(Tween.EASE_OUT)
 

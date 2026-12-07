@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://cja72mmskjuuu" path="res://material/Audio/SFX/Win/JackPot_Win_1.mp3" id="3_23dc1"]
 [ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_w87pm"]
 [ext_resource type="Texture2D" path="res://assets/glow_orb.tres" id="4_glow_orb"]
+[ext_resource type="AudioStream" path="res://material/Audio/SFX/SidebarDiceTier3/energy_bar_fill_1_sfx.mp3" id="5_energy_fill"]
 
 [sub_resource type="Gradient" id="Gradient_lushf"]
 offsets = PackedFloat32Array(0, 0.018292682, 1)
@@ -53,6 +54,7 @@ grow_vertical = 2
 script = ExtResource("1_aum10")
 normal_reward_sound = ExtResource("2_a46j4")
 jackpot_reward_sound = ExtResource("3_23dc1")
+tier3_refill_sound = ExtResource("5_energy_fill")
 tier3_orb_texture = ExtResource("4_glow_orb")
 
 [node name="Label" type="Label" parent="." unique_id=575047567]
@@ -313,6 +315,9 @@ size_flags_horizontal = 4
 text = "Nhận thưởng!"
 
 [node name="RewardAudio" type="AudioStreamPlayer" parent="." unique_id=1043338578]
+unique_name_in_owner = true
+
+[node name="Tier3Audio" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]

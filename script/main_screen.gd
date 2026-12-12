@@ -115,6 +115,8 @@ func _ready() -> void:
 
 	_turn_off_all_buttons(true)
 	$SaveManager.load_roll_data()
+	$SaveManager.export_default_rewards_if_missing()
+	$SaveManager.load_and_apply_user_rewards()
 	displayed_tier3_progress = tier3_progress
 	tier3_progress_bar.max_value = tier3_max_points
 	_update_tier3_sidebar(false)

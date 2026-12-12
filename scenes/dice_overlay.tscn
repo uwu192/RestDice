@@ -36,7 +36,7 @@
 [sub_resource type="Resource" id="Resource_650uu"]
 script = ExtResource("11_jknr0")
 face_textures = Array[Texture2D]([ExtResource("3_girf1"), ExtResource("4_pspv7"), ExtResource("5_gqtdb"), ExtResource("6_nc0bo"), ExtResource("7_ht2ip"), ExtResource("8_4u1ni")])
-face_rewards = Array[String](["💀 Xịt — Mất lượt: Đứng dậy uống nước, vươn vai và hít thở sâu 3 phút rồi quay lại làm việc.", "⚪ Thường — Vé Nạp Nhanh (12p): Pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ.", "⚪ Thường — Vé Thư Giãn (12p): Đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ.", "⚪ Thường — Vé Nội Dung Ngắn (12p): Đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts).", "⚪ Thường — Vé Hồi Sức (12–15p): 12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap (ưu tiên thêm 3p để kịp vào giấc).", "🌟 Jackpot — Vé Mini-Game VIP: 20 phút chơi Liên Quân (đấu nhanh) hoặc Roblox + Tặng 1 lượt lăn Xúc xắc Đồng miễn phí (cất kho dùng cho phiên sau)."])
+face_rewards = Array[String](["Chúc bạn may mắn lần sau. Thôi thì đứng dậy, uống nước, vươn vai và tiếp tục kiếm thêm xu nào.", "12 phút pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ.", "12 phút đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ.", "12 phút đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts).", "12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap.", "Chọn 1 trong các phần thưởng trên + 3 điểm vào thanh xúc xắc Tối Thượng"])
 override_body_color = true
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
@@ -44,7 +44,7 @@ metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 script = ExtResource("11_jknr0")
 tier_name = "Roll Hạng 2"
 face_textures = Array[Texture2D]([ExtResource("12_vur1r"), ExtResource("13_40yhe"), ExtResource("14_iycmy"), ExtResource("15_kw7ck"), ExtResource("16_xh4up"), ExtResource("17_6mnr0")])
-face_rewards = Array[String](["", "", "", "", "", ""])
+face_rewards = Array[String](["20 phút nằm nghỉ hoàn toàn, không chạm điện thoại.", "2 ván chế độ LOL HOẶC 1 VÁN VALORANT", "3 ván rank LQ HOẶC 3 ván IDV", "60 phút chơi Minecraft HOẶC 60 phút chơi Roblox", "60 phút đọc truyện, anime,phim, youtube,đánh đàn.", "Chọn 1 phần thưởng cùng loại + 1 lượt lăn xúc xắc Đồng miễn phí + 5 điểm vào thanh xúc xắc Tối Thượng."])
 body_color = Color(0.9728444, 0.90353453, 7.70092e-07, 1)
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
@@ -52,7 +52,7 @@ metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 script = ExtResource("11_jknr0")
 face_textures = Array[Texture2D]([ExtResource("24_4lqd5"), ExtResource("25_4lqd5"), ExtResource("26_va2jt"), ExtResource("27_eearn"), ExtResource("28_nivpx"), ExtResource("29_e7yp0")])
 face_emission_masks = Array[Texture2D]([ExtResource("18_4lqd5"), ExtResource("19_4lqd5"), ExtResource("20_va2jt"), ExtResource("21_eearn"), ExtResource("22_nivpx"), ExtResource("23_e7yp0")])
-face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.", "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.", "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.", "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.", "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.", "🌟 Jackpot — Vé Đế Vương (VIP): Một buổi tối thích làm gì thì làm + 70k(Bánh,nước,nạp game,...)+vé roll loại 2"])
+face_rewards = Array[String](["Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.", "Trọn buổi tối try-hard Valorant HOẶC trọn buổi tối try-hard Liên Minh Huyền Thoại.", "Trọn buổi tối cày IDV/Roblox/LQM/MC", "Trọn buổi tối cày phm, anime, youtube, manga,đánh đàn.", "Vé đi ra ngoài chơi và tiêu tìền", "Trọn buổi tối thích làm gì làm + 50k nạp game + 1 lượt xúc xắc bạc"])
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="Environment" id="Environment_glow"]

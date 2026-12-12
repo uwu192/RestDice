@@ -184,6 +184,15 @@ func _ready() -> void:
 
 	_setup_tier3_atmosphere()
 
+	# Xuất file cấu hình phần thưởng mặc định (nếu chưa có) và nạp đè phần thưởng từ user://rewards_config.json
+	var tier_configs: Dictionary = {
+		"1": tier_1_config,
+		"2": tier_2_config,
+		"3": tier_3_config
+	}
+	RewardCatalog.export_default_rewards_if_missing(tier_configs)
+	RewardCatalog.load_and_apply_user_rewards(tier_configs)
+
 	# Áp dụng loại xúc xắc đã được truyền vào từ MainScreen trước khi add_child
 	_apply_dice_config(current_dice_type)
 

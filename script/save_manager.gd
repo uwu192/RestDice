@@ -163,6 +163,12 @@ func use_item(item_id: String) -> bool:
 func get_inventory() -> Dictionary:
 	return inventory.duplicate()
 
+func export_default_rewards_if_missing(configs: Dictionary = {}) -> bool:
+	return RewardCatalog.export_default_rewards_if_missing(configs)
+
+func load_and_apply_user_rewards(configs: Dictionary = {}) -> bool:
+	return RewardCatalog.load_and_apply_user_rewards(configs)
+
 func _save_current_state() -> void:
 	var roll_to_save: Dictionary = _cached_roll
 	var tier3_to_save: int = _cached_tier3_progress

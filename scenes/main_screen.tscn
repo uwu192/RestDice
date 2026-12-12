@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bh8874ukrvc5" path="res://script/habitica_api.gd" id="3_w87pm"]
 [ext_resource type="Texture2D" uid="uid://dctaufbyeiysm" path="res://assets/glow_orb.tres" id="4_glow_orb"]
 [ext_resource type="AudioStream" uid="uid://bm6q3a3aswlrt" path="res://material/Audio/SFX/SidebarDiceTier3/energy_bar_fill_1_sfx.mp3" id="5_energy_fill"]
+[ext_resource type="PackedScene" path="res://scenes/inventory_overlay.tscn" id="6_inventory_overlay"]
 
 [sub_resource type="Gradient" id="Gradient_lushf"]
 offsets = PackedFloat32Array(0, 0.018292682, 1)
@@ -121,6 +122,14 @@ offset_top = 242.0
 offset_right = 253.0
 offset_bottom = 307.0
 text = "Start screen roll"
+
+[node name="InventoryButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 325.0
+offset_right = 314.0
+offset_bottom = 375.0
+text = "Kho đồ"
 
 [node name="PanelSelection" type="Panel" parent="." unique_id=1814807550]
 visible = false
@@ -319,6 +328,10 @@ unique_name_in_owner = true
 
 [node name="Tier3Audio" type="AudioStreamPlayer" parent="." unique_id=2046548774]
 unique_name_in_owner = true
+
+[node name="InventoryOverlay" parent="." instance=ExtResource("6_inventory_overlay")]
+unique_name_in_owner = true
+visible = false
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]

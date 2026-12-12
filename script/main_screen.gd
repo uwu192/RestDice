@@ -45,6 +45,8 @@ const CHIME_START_TIME: float = 1.58
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
 @onready var username_label: Label = get_node_or_null("UsernameLabel")
 @onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
+@onready var inventory_button: Button = get_node_or_null("InventoryButton")
+@onready var inventory_overlay: Control = get_node_or_null("%InventoryOverlay")
 @onready var tier3_progress_bar: ProgressBar = %Tier3ProgressBar
 @onready var tier3_progress_label: Label = %Tier3ProgressLabel
 @onready var tier3_audio: AudioStreamPlayer = %Tier3Audio
@@ -79,6 +81,12 @@ func _ready() -> void:
 		reward_popup_overlay.hide()
 		if not reward_popup_overlay.hidden.is_connected(_on_reward_popup_hidden):
 			reward_popup_overlay.hidden.connect(_on_reward_popup_hidden)
+
+	if inventory_overlay:
+		inventory_overlay.hide()
+
+	if inventory_button:
+		inventory_button.pressed.connect(_on_inventory_button_pressed)
 
 	if claim_button:
 		claim_button.pressed.connect(_close_reward_popup)
@@ -136,6 +144,10 @@ func _setup_popup_stylebox() -> void:
 func _on_back_to_menu_pressed() -> void:
 	_go_to_main_menu()
 
+func _on_inventory_button_pressed() -> void:
+	if inventory_overlay and inventory_overlay.has_method("open_inventory"):
+		inventory_overlay.open_inventory($SaveManager)
+
 func _go_to_main_menu() -> void:
 	if ResourceLoader.exists(MAIN_MENU_SCENE):
 		get_tree().change_scene_to_file.call_deferred(MAIN_MENU_SCENE)
@@ -187,6 +199,8 @@ func _turn_off_all_buttons(status: bool) -> void:
 	$Reward2.disabled = status
 	if back_to_menu_button:
 		back_to_menu_button.disabled = status
+	if inventory_button:
+		inventory_button.disabled = status
 
 func _on_reward_1_pressed() -> void:
 	_buy("1", $Reward1)
@@ -510,9 +524,11 @@ func _start_roll_scene(selected_type: String) -> void:
 		_update_ui()
 	)
 	
-	# Khi xúc xắc dừng hẳn -> Bật Popup phần thưởng kèm phân loại Jackpot
+	# Khi xúc xắc dừng hẳn -> Lưu ngay vào kho đồ rồi mới bật Popup phần thưởng kèm phân loại Jackpot
 	dice_instance.roll_finished.connect(func(reward: String):
 		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward)
+		var reward_id: String = RewardCatalog.resolve_reward_id(reward, selected_type)
+		$SaveManager.add_item(reward_id, 1)
 		_show_reward_popup(reward)
 	)
 	

@@ -35,6 +35,7 @@ const TIER_STYLES: Dictionary = {
 @onready var tier_badge: Label = %TierBadge
 @onready var detail_title_label: Label = %DetailTitleLabel
 @onready var detail_quantity_label: Label = %DetailQuantityLabel
+@onready var detail_category_header: Label = %DetailCategoryHeader
 @onready var detail_description_label: Label = %DetailDescriptionLabel
 @onready var detail_close_button: Button = %DetailCloseButton
 @onready var detail_use_button: Button = %DetailUseButton
@@ -140,7 +141,8 @@ func _on_slot_use_requested(item_id: String) -> void:
 	selected_item_id = item_id
 	var info: Dictionary = RewardCatalog.get_item_info(item_id)
 	var title: String = str(info.get("title", item_id))
-	var description: String = str(info.get("description", RewardCatalog.DEFAULT_DESCRIPTION))
+	var body_text: String = str(info.get("body", info.get("description", RewardCatalog.DEFAULT_DESCRIPTION)))
+	var rarity_info: Dictionary = info.get("rarity_header", RewardCatalog.get_rarity_header(item_id, body_text))
 	var tier: String = str(info.get("tier", "1"))
 	var icon: Texture2D = info.get("icon", null) as Texture2D
 
@@ -150,8 +152,11 @@ func _on_slot_use_requested(item_id: String) -> void:
 		detail_title_label.text = title
 	if detail_quantity_label:
 		detail_quantity_label.text = "Đang có: x%d" % current_qty
+	if detail_category_header:
+		detail_category_header.text = str(rarity_info.get("text", "⚪ Thường"))
+		detail_category_header.add_theme_color_override("font_color", rarity_info.get("color", Color("#e2e8f0")))
 	if detail_description_label:
-		detail_description_label.text = description
+		detail_description_label.text = body_text
 
 	_apply_tier_theme(tier)
 	_show_detail_panel()

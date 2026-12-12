@@ -305,16 +305,31 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
 theme_override_font_sizes/font_size = 18
-text = "🎉 PHẦN THƯỞNG 🎉"
+text = "🎉 PHẦN THƯỞNG CỦA BẠN 🎉"
 horizontal_alignment = 1
 
-[node name="RewardTextLabel" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer" unique_id=1378814860]
+[node name="RewardContentBox" type="VBoxContainer" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RewardCategoryHeader" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
+text = "⚪ Thường"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox"]
+layout_mode = 2
+
+[node name="RewardTextLabel" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox" unique_id=1378814860]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "Đang chờ kết quả....."
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
 [node name="ClaimButton" type="Button" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer" unique_id=1991016505]
 unique_name_in_owner = true

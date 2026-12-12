@@ -55,6 +55,7 @@ const CHIME_START_TIME: float = 1.58
 @onready var reward_popup_overlay: ColorRect = get_node_or_null("%RewardPopupOverlay")
 @onready var reward_panel: PanelContainer = get_node_or_null("%RewardPanel")
 @onready var popup_header_label: Label = get_node_or_null("%PopupHeaderLabel")
+@onready var reward_category_header: Label = get_node_or_null("%RewardCategoryHeader")
 @onready var reward_text_label: Label = get_node_or_null("%RewardTextLabel")
 @onready var claim_button: Button = get_node_or_null("%ClaimButton")
 @onready var reward_audio: AudioStreamPlayer = get_node_or_null("%RewardAudio")
@@ -525,11 +526,11 @@ func _start_roll_scene(selected_type: String) -> void:
 	)
 	
 	# Khi xúc xắc dừng hẳn -> Lưu ngay vào kho đồ rồi mới bật Popup phần thưởng kèm phân loại Jackpot
-	dice_instance.roll_finished.connect(func(reward: String):
-		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward)
-		var reward_id: String = RewardCatalog.resolve_reward_id(reward, selected_type)
+	dice_instance.roll_finished.connect(func(reward: String, winning_face: String):
+		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward, " | Mặt: ", winning_face)
+		var reward_id: String = RewardCatalog.resolve_reward_id(reward, selected_type, winning_face)
 		$SaveManager.add_item(reward_id, 1)
-		_show_reward_popup(reward)
+		_show_reward_popup(reward, winning_face)
 	)
 	
 	add_child(dice_instance)
@@ -541,17 +542,17 @@ func _start_roll_scene(selected_type: String) -> void:
 func _is_jackpot_reward(reward_name: String) -> bool:
 	return "jackpot" in reward_name.to_lower()
 
-func _show_reward_popup(reward_name: String) -> void:
+func _show_reward_popup(reward_name: String, winning_face: String = "") -> void:
 	if not reward_popup_overlay or not reward_panel or not reward_text_label:
 		push_warning("Thiếu node Popup phần thưởng! Hãy kiểm tra lại Unique Name (%) trong MainScreen.")
 		return
 
 	_kill_popup_tweens()
 
-	var is_jackpot: bool = _is_jackpot_reward(reward_name)
+	var rarity_info: Dictionary = RewardCatalog.get_rarity_header(winning_face, reward_name)
+	var is_jackpot: bool = bool(rarity_info.get("is_jackpot", false)) or _is_jackpot_reward(reward_name)
 
-	# 1. Cập nhật nội dung và màu chữ tiêu đề
-	reward_text_label.text = reward_name
+	# 1. Cập nhật tiêu đề, phần Header (Xịt / Thường / Jackpot) và phần Body (nội dung từ tier_config)
 	if popup_header_label:
 		if is_jackpot:
 			popup_header_label.text = "🏆 JACKPOT! ĐẠI THẮNG! 🏆"
@@ -559,6 +560,12 @@ func _show_reward_popup(reward_name: String) -> void:
 		else:
 			popup_header_label.text = "🎉 PHẦN THƯỞNG CỦA BẠN 🎉"
 			popup_header_label.add_theme_color_override("font_color", normal_border_color)
+
+	if reward_category_header:
+		reward_category_header.text = str(rarity_info.get("text", "⚪ Thường"))
+		reward_category_header.add_theme_color_override("font_color", rarity_info.get("color", Color("#e2e8f0")))
+
+	reward_text_label.text = reward_name
 
 	# 2. Đổi màu viền, độ dày viền và hào quang đổ bóng của hộp thoại
 	_apply_popup_style(is_jackpot)

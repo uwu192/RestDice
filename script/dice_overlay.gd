@@ -1,7 +1,7 @@
 extends Control
 
 signal roll_consumed()
-signal roll_finished(reward_name: String)
+signal roll_finished(reward_name: String, winning_face: String)
 
 @onready var camera: Camera3D = $SubViewportContainer/SubViewport/Camera3D
 @onready var sub_viewport: SubViewport = $SubViewportContainer/SubViewport
@@ -757,7 +757,7 @@ func _on_dice_stopped() -> void:
 	await get_tree().create_timer(result_zoom_delay).timeout
 
 	print("Loại roll: ", current_dice_type, " | Mặt ngửa: ", winning_face, " -> Phần thưởng: ", final_reward)
-	emit_signal("roll_finished", final_reward)
+	emit_signal("roll_finished", final_reward, winning_face)
 
 	await get_tree().create_timer(2.0).timeout
 	queue_free()

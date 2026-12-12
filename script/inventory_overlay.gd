@@ -75,6 +75,7 @@ func _setup_detail_styleboxes() -> void:
 
 func open_inventory(save_manager: Node) -> void:
 	_save_manager = save_manager
+	RewardCatalog.load_and_apply_user_rewards()
 	_hide_detail_panel_immediate()
 	refresh_grid()
 	move_to_front()

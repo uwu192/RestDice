@@ -3,94 +3,97 @@ extends RefCounted
 
 const FALLBACK_ICON_PATH: String = "res://icon.svg"
 const DEFAULT_DESCRIPTION: String = "Vé phần thưởng đặc biệt nhận được từ lượt quay xúc xắc."
+const REWARDS_CONFIG_PATH: String = "user://rewards_config.json"
+
+const TIER_KEYS: Array[String] = ["1", "2", "3"]
 
 const ITEMS: Dictionary = {
 	# --- Tier 1 (Classic) ---
 	"t1_face1": {
 		"title": "Xịt — Mất lượt",
-		"description": "Đứng dậy uống nước, vươn vai và hít thở sâu 3 phút rồi quay lại làm việc.",
+		"description": "Chúc bạn may mắn lần sau. Thôi thì đứng dậy, uống nước, vươn vai và tiếp tục kiếm thêm xu nào.",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_one.png",
-		"full_text": "💀 Xịt — Mất lượt: Đứng dậy uống nước, vươn vai và hít thở sâu 3 phút rồi quay lại làm việc."
+		"full_text": "Chúc bạn may mắn lần sau. Thôi thì đứng dậy, uống nước, vươn vai và tiếp tục kiếm thêm xu nào."
 	},
 	"t1_face2": {
 		"title": "Vé Nạp Nhanh (12p)",
-		"description": "Pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ trong 12 phút.",
+		"description": "12 phút pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ.",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_two.png",
-		"full_text": "⚪ Thường — Vé Nạp Nhanh (12p): Pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ."
+		"full_text": "12 phút pha và nhâm nhi 1 ly cà phê/trà ngon HOẶC giãn cơ, vận động nhẹ."
 	},
 	"t1_face3": {
 		"title": "Vé Thư Giãn (12p)",
-		"description": "Đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ trong 12 phút.",
+		"description": "12 phút đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ.",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_three.png",
-		"full_text": "⚪ Thường — Vé Thư Giãn (12p): Đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ."
+		"full_text": "12 phút đi bộ hít thở quanh nhà HOẶC nhắm mắt nghe nhạc tủ."
 	},
 	"t1_face4": {
 		"title": "Vé Nội Dung Ngắn (12p)",
-		"description": "Đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube trong 12 phút (cấm lướt Shorts).",
+		"description": "12 phút đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts).",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_four.png",
-		"full_text": "⚪ Thường — Vé Nội Dung Ngắn (12p): Đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts)."
+		"full_text": "12 phút đọc Manga/truyện tranh (không giới hạn số chương) HOẶC xem YouTube (cấm lướt Shorts)."
 	},
 	"t1_face5": {
 		"title": "Vé Hồi Sức (12–15p)",
-		"description": "12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap (ưu tiên thêm 3 phút để kịp vào giấc).",
+		"description": "12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap.",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_five.png",
-		"full_text": "⚪ Thường — Vé Hồi Sức (12–15p): 12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap (ưu tiên thêm 3p để kịp vào giấc)."
+		"full_text": "12 phút đánh đàn tự do HOẶC 15 phút chợp mắt Power Nap."
 	},
 	"t1_face6": {
-		"title": "Vé Mini-Game VIP",
-		"description": "20 phút chơi Liên Quân (đấu nhanh) hoặc Roblox + Tặng 1 lượt lăn Xúc xắc Đồng miễn phí (cất kho dùng cho phiên sau).",
+		"title": "Jackpot Tier 1",
+		"description": "Chọn 1 trong các phần thưởng trên + 3 điểm vào thanh xúc xắc Tối Thượng",
 		"tier": "1",
 		"icon_path": "res://material/Sprites/Dice/Classic/Classic_six.png",
-		"full_text": "🌟 Jackpot — Vé Mini-Game VIP: 20 phút chơi Liên Quân (đấu nhanh) hoặc Roblox + Tặng 1 lượt lăn Xúc xắc Đồng miễn phí (cất kho dùng cho phiên sau)."
+		"full_text": "Chọn 1 trong các phần thưởng trên + 3 điểm vào thanh xúc xắc Tối Thượng"
 	},
 
-	# --- Tier 2 (Gold / Default) ---
+	# --- Tier 2 (Gold) ---
 	"t2_face1": {
-		"title": "Nghỉ ngơi 15 phút",
-		"description": "Tạm dừng mọi công việc và nghỉ ngơi thư giãn tự do trong 15 phút 🎮.",
+		"title": "Nghỉ ngơi 20 phút",
+		"description": "20 phút nằm nghỉ hoàn toàn, không chạm điện thoại.",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_one.png",
-		"full_text": "Nghỉ ngơi 15 phút 🎮"
+		"full_text": "20 phút nằm nghỉ hoàn toàn, không chạm điện thoại."
 	},
 	"t2_face2": {
-		"title": "Bỏ qua 1 set Calisthenics",
-		"description": "Được phép bỏ qua 1 set tập Calisthenics trong buổi tập hôm nay 💪.",
+		"title": "Vé LOL / Valorant",
+		"description": "2 ván chế độ LOL HOẶC 1 VÁN VALORANT",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_two.png",
-		"full_text": "Bỏ qua 1 set Calisthenics 💪"
+		"full_text": "2 ván chế độ LOL HOẶC 1 VÁN VALORANT"
 	},
 	"t2_face3": {
-		"title": "Uống 1 ly sinh tố",
-		"description": "Tự thưởng ngay 1 ly sinh tố mát lạnh yêu thích để nạp năng lượng 🥤.",
+		"title": "Vé Rank LQ / IDV",
+		"description": "3 ván rank LQ HOẶC 3 ván IDV",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_three.png",
-		"full_text": "Uống 1 ly sinh tố 🥤"
+		"full_text": "3 ván rank LQ HOẶC 3 ván IDV"
 	},
 	"t2_face4": {
-		"title": "Nghe nhạc Chill 30p",
-		"description": "Dành 30 phút nghe nhạc Chill thư giãn đầu óc không vướng bận 🎧.",
+		"title": "Vé Minecraft / Roblox",
+		"description": "60 phút chơi Minecraft HOẶC 60 phút chơi Roblox",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_four.png",
-		"full_text": "Nghe nhạc Chill 30 phút 🎧"
+		"full_text": "60 phút chơi Minecraft HOẶC 60 phút chơi Roblox"
 	},
 	"t2_face5": {
-		"title": "Ngủ nướng thêm 10p",
-		"description": "Đặc quyền được ngủ nướng thêm 10 phút vào sáng hôm sau 🛏️.",
+		"title": "Vé Giải Trí 60p",
+		"description": "60 phút đọc truyện, anime,phim, youtube,đánh đàn.",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_five.png",
-		"full_text": "Được ngủ nướng thêm 10 phút 🛏️"
+		"full_text": "60 phút đọc truyện, anime,phim, youtube,đánh đàn."
 	},
 	"t2_face6": {
-		"title": "Thư giãn tự do 30p",
-		"description": "Jackpot! Toàn quyền thư giãn tự do 30 phút làm bất cứ điều gì bạn thích 🏆.",
+		"title": "Jackpot Tier 2",
+		"description": "Chọn 1 phần thưởng cùng loại + 1 lượt lăn xúc xắc Đồng miễn phí + 5 điểm vào thanh xúc xắc Tối Thượng.",
 		"tier": "2",
 		"icon_path": "res://material/Sprites/Dice/Gold/Gold_six.png",
-		"full_text": "Jackpot: Thư giãn tự do 30 phút 🏆"
+		"full_text": "Chọn 1 phần thưởng cùng loại + 1 lượt lăn xúc xắc Đồng miễn phí + 5 điểm vào thanh xúc xắc Tối Thượng."
 	},
 
 	# --- Tier 3 (Obsidian / Dark) ---
@@ -99,71 +102,223 @@ const ITEMS: Dictionary = {
 		"description": "Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_one.png",
-		"full_text": "💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí."
+		"full_text": "Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí."
 	},
 	"t3_face2": {
 		"title": "Vé Leo Rank PC",
-		"description": "Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.",
+		"description": "Trọn buổi tối try-hard Valorant HOẶC trọn buổi tối try-hard Liên Minh Huyền Thoại.",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_two.png",
-		"full_text": "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại."
+		"full_text": "Trọn buổi tối try-hard Valorant HOẶC trọn buổi tối try-hard Liên Minh Huyền Thoại."
 	},
 	"t3_face3": {
 		"title": "Vé Mobile & Săn Đuổi",
-		"description": "Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.",
+		"description": "Trọn buổi tối cày IDV/Roblox/LQM/MC",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_three.png",
-		"full_text": "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile."
+		"full_text": "Trọn buổi tối cày IDV/Roblox/LQM/MC"
 	},
 	"t3_face4": {
 		"title": "Vé Tự Do Tại Gia",
-		"description": "Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.",
+		"description": "Trọn buổi tối cày phm, anime, youtube, manga,đánh đàn.",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_four.png",
-		"full_text": "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức."
+		"full_text": "Trọn buổi tối cày phm, anime, youtube, manga,đánh đàn."
 	},
 	"t3_face5": {
 		"title": "Vé Ra Ngoài Đổi Gió",
-		"description": "Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.",
+		"description": "Vé đi ra ngoài chơi và tiêu tìền",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_five.png",
-		"full_text": "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp."
+		"full_text": "Vé đi ra ngoài chơi và tiêu tìền"
 	},
 	"t3_face6": {
 		"title": "Vé Đế Vương (VIP)",
-		"description": "Một buổi tối thích làm gì thì làm + 70k (Bánh, nước, nạp game,...) + 1 vé roll loại 2.",
+		"description": "Trọn buổi tối thích làm gì làm + 50k nạp game + 1 lượt xúc xắc bạc",
 		"tier": "3",
 		"icon_path": "res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_six.png",
-		"full_text": "🌟 Jackpot — Vé Đế Vương (VIP): Một buổi tối thích làm gì thì làm + 70k(Bánh,nước,nạp game,...)+vé roll loại 2"
+		"full_text": "Trọn buổi tối thích làm gì làm + 50k nạp game + 1 lượt xúc xắc bạc"
 	}
 }
+
+static var _runtime_items: Dictionary = {}
+
+static func export_default_rewards_if_missing(configs: Dictionary = {}) -> bool:
+	if FileAccess.file_exists(REWARDS_CONFIG_PATH):
+		return true
+
+	var export_data: Dictionary = {}
+	for tier_key in TIER_KEYS:
+		var tier_dict: Dictionary = {}
+		var config: DiceConfig = configs.get(tier_key, null) as DiceConfig
+
+		for i in range(6):
+			var face_key: String = "Face%d" % (i + 1)
+			var default_id: String = "t%s_face%d" % [tier_key, i + 1]
+			var catalog_entry: Dictionary = ITEMS.get(default_id, {})
+
+			var reward_desc: String = ""
+			if config != null and i < config.face_rewards.size():
+				reward_desc = config.face_rewards[i].strip_edges()
+			if reward_desc.is_empty():
+				reward_desc = str(catalog_entry.get("description", DEFAULT_DESCRIPTION)).strip_edges()
+
+			var title: String = str(catalog_entry.get("title", "")).strip_edges()
+			if title.is_empty():
+				title = _extract_short_name(reward_desc)
+
+			tier_dict[face_key] = {
+				"id": default_id,
+				"title": title,
+				"description": reward_desc,
+				"tier": tier_key
+			}
+
+		export_data[tier_key] = tier_dict
+
+	var file := FileAccess.open(REWARDS_CONFIG_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("[RewardCatalog] Không thể tạo file cấu hình mặc định tại %s (Lỗi: %d)" % [REWARDS_CONFIG_PATH, FileAccess.get_open_error()])
+		return false
+
+	file.store_string(JSON.stringify(export_data, "\t"))
+	file.close()
+	print("[RewardCatalog] Đã xuất cấu hình phần thưởng mặc định ra: ", REWARDS_CONFIG_PATH)
+	return true
+
+static func load_and_apply_user_rewards(configs: Dictionary = {}) -> bool:
+	if not FileAccess.file_exists(REWARDS_CONFIG_PATH):
+		return false
+
+	var file := FileAccess.open(REWARDS_CONFIG_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("[RewardCatalog] Không thể mở %s để đọc (Lỗi: %d). Đang dùng cấu hình mặc định." % [REWARDS_CONFIG_PATH, FileAccess.get_open_error()])
+		return false
+
+	var content := file.get_as_text()
+	file.close()
+
+	if content.strip_edges().is_empty():
+		push_warning("[RewardCatalog] File %s đang rỗng. Đang dùng cấu hình mặc định." % REWARDS_CONFIG_PATH)
+		return false
+
+	var json := JSON.new()
+	var parse_err := json.parse(content)
+	if parse_err != OK:
+		push_warning("[RewardCatalog] Lỗi cú pháp JSON trong %s (dòng %d): %s. Đang dùng cấu hình mặc định." % [REWARDS_CONFIG_PATH, json.get_error_line(), json.get_error_message()])
+		return false
+
+	var root_data = json.data
+	if typeof(root_data) != TYPE_DICTIONARY:
+		push_warning("[RewardCatalog] Cấu trúc gốc của %s phải là Dictionary. Đang dùng cấu hình mặc định." % REWARDS_CONFIG_PATH)
+		return false
+
+	var updated_runtime: Dictionary = {}
+
+	for tier_key in TIER_KEYS:
+		if not root_data.has(tier_key):
+			push_warning("[RewardCatalog] Thiếu dữ liệu Tier '%s' trong %s. Giữ mặc định cho Tier này." % [tier_key, REWARDS_CONFIG_PATH])
+			continue
+
+		var tier_data = root_data[tier_key]
+		if typeof(tier_data) != TYPE_DICTIONARY and typeof(tier_data) != TYPE_ARRAY:
+			push_warning("[RewardCatalog] Dữ liệu Tier '%s' trong %s không hợp lệ. Giữ mặc định cho Tier này." % [tier_key, REWARDS_CONFIG_PATH])
+			continue
+
+		var config: DiceConfig = configs.get(tier_key, null) as DiceConfig
+		if config != null and config.face_rewards.size() < 6:
+			config.face_rewards.resize(6)
+
+		for i in range(6):
+			var face_key: String = "Face%d" % (i + 1)
+			var default_id: String = "t%s_face%d" % [tier_key, i + 1]
+			var default_entry: Dictionary = ITEMS.get(default_id, {})
+
+			var raw_face = null
+			if typeof(tier_data) == TYPE_DICTIONARY:
+				raw_face = tier_data.get(face_key, null)
+			elif typeof(tier_data) == TYPE_ARRAY and i < tier_data.size():
+				raw_face = tier_data[i]
+
+			if typeof(raw_face) != TYPE_DICTIONARY:
+				push_warning("[RewardCatalog] Thiếu hoặc sai định dạng %s của Tier '%s' trong %s. Giữ mặc định mặt này." % [face_key, tier_key, REWARDS_CONFIG_PATH])
+				continue
+
+			var item_id: String = str(raw_face.get("id", default_id)).strip_edges()
+			if item_id.is_empty():
+				item_id = default_id
+
+			var description: String = str(raw_face.get("description", "")).strip_edges()
+			if description.is_empty():
+				push_warning("[RewardCatalog] Trường 'description' bị trống ở Tier '%s' - %s. Giữ mô tả mặc định." % [tier_key, face_key])
+				if config != null and i < config.face_rewards.size() and not config.face_rewards[i].strip_edges().is_empty():
+					description = config.face_rewards[i].strip_edges()
+				else:
+					description = str(default_entry.get("description", DEFAULT_DESCRIPTION))
+
+			var title: String = str(raw_face.get("title", "")).strip_edges()
+			if title.is_empty():
+				title = str(default_entry.get("title", _extract_short_name(description)))
+
+			var tier_val: String = _normalize_tier(str(raw_face.get("tier", tier_key)))
+			var icon_path: String = str(default_entry.get("icon_path", FALLBACK_ICON_PATH))
+
+			if config != null:
+				config.face_rewards[i] = description
+
+			var synced_entry: Dictionary = {
+				"id": item_id,
+				"title": title,
+				"description": description,
+				"full_text": description,
+				"tier": tier_val,
+				"icon_path": icon_path,
+				"face_number": i + 1
+			}
+			updated_runtime[item_id] = synced_entry
+			if item_id != default_id:
+				updated_runtime[default_id] = synced_entry
+
+	_runtime_items = updated_runtime
+	return true
+
+static func _get_active_catalog() -> Dictionary:
+	if _runtime_items.is_empty():
+		return ITEMS
+	var merged: Dictionary = ITEMS.duplicate()
+	for key in _runtime_items.keys():
+		merged[key] = _runtime_items[key]
+	return merged
 
 static func resolve_reward_id(reward_text: String, dice_type: String = "", winning_face: String = "") -> String:
 	var cleaned := reward_text.strip_edges()
 	if cleaned.is_empty():
 		return ""
-	if ITEMS.has(cleaned):
+
+	var catalog: Dictionary = _get_active_catalog()
+	if catalog.has(cleaned):
 		return cleaned
 
 	var target_tier: String = dice_type.strip_edges()
-	var fallback_match: String = ""
+	var face_num: int = parse_face_number(winning_face)
+	if not target_tier.is_empty() and face_num >= 1 and face_num <= 6:
+		var default_id := "t%s_face%d" % [target_tier, face_num]
+		if catalog.has(default_id):
+			var entry: Dictionary = catalog[default_id]
+			return str(entry.get("id", default_id))
 
-	for id in ITEMS.keys():
-		var entry: Dictionary = ITEMS[id]
-		if str(entry.get("full_text", "")).strip_edges() == cleaned:
+	var fallback_match: String = ""
+	for id in catalog.keys():
+		var entry: Dictionary = catalog[id]
+		var full_t: String = str(entry.get("full_text", entry.get("description", ""))).strip_edges()
+		if full_t == cleaned:
 			if not target_tier.is_empty() and str(entry.get("tier", "")) == target_tier:
-				return id
+				return str(entry.get("id", id))
 			if fallback_match.is_empty():
-				fallback_match = id
+				fallback_match = str(entry.get("id", id))
 
 	if not fallback_match.is_empty():
 		return fallback_match
-
-	var face_num: int = parse_face_number(winning_face)
-	if not target_tier.is_empty() and face_num >= 1 and face_num <= 6:
-		var candidate_id := "t%s_face%d" % [target_tier, face_num]
-		if ITEMS.has(candidate_id):
-			return candidate_id
 
 	return cleaned
 
@@ -186,6 +341,9 @@ static func parse_face_number(face_or_id: String) -> int:
 
 static func get_rarity_header(face_or_id: String, fallback_text: String = "") -> Dictionary:
 	var face_num: int = parse_face_number(face_or_id)
+	if face_num == 0 and _runtime_items.has(face_or_id):
+		face_num = int(_runtime_items[face_or_id].get("face_number", 0))
+
 	if face_num == 1:
 		return {
 			"text": "💀 Xịt",
@@ -225,8 +383,9 @@ static func get_rarity_header(face_or_id: String, fallback_text: String = "") ->
 	}
 
 static func get_item_info(item_id: String) -> Dictionary:
-	if ITEMS.has(item_id):
-		var entry: Dictionary = ITEMS[item_id]
+	var catalog: Dictionary = _get_active_catalog()
+	if catalog.has(item_id):
+		var entry: Dictionary = catalog[item_id]
 		var title: String = str(entry.get("title", entry.get("name", item_id))).strip_edges()
 		if title.is_empty():
 			title = item_id

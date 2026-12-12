@@ -16,7 +16,7 @@
 ### For Developers
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/RestDice.git
+   git clone https://github.com/uwu192/RestDice.git
 Open the project in Godot 4 (Forward+ or Mobile renderer recommended for full Glow/HDR effects).
 
 Press F5 to run. Editor runs automatically use an isolated development save file (save_dev).

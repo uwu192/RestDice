@@ -13,7 +13,7 @@ config_version=5
 config/name="DiceRoll"
 run/main_scene="uid://d4ml08wrr0d3"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="uid://0ntrfj6wkufc"
 
 [autoload]
 

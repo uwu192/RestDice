@@ -138,7 +138,7 @@ const ITEMS: Dictionary = {
 	}
 }
 
-static func resolve_reward_id(reward_text: String, dice_type: String = "") -> String:
+static func resolve_reward_id(reward_text: String, dice_type: String = "", winning_face: String = "") -> String:
 	var cleaned := reward_text.strip_edges()
 	if cleaned.is_empty():
 		return ""
@@ -159,7 +159,70 @@ static func resolve_reward_id(reward_text: String, dice_type: String = "") -> St
 	if not fallback_match.is_empty():
 		return fallback_match
 
+	var face_num: int = parse_face_number(winning_face)
+	if not target_tier.is_empty() and face_num >= 1 and face_num <= 6:
+		var candidate_id := "t%s_face%d" % [target_tier, face_num]
+		if ITEMS.has(candidate_id):
+			return candidate_id
+
 	return cleaned
+
+static func parse_face_number(face_or_id: String) -> int:
+	var lower := face_or_id.strip_edges().to_lower()
+	if lower.is_empty():
+		return 0
+	var face_idx := lower.find("face")
+	if face_idx != -1:
+		var suffix := lower.substr(face_idx + 4)
+		if suffix.is_valid_int():
+			var num := int(suffix)
+			if num >= 1 and num <= 6:
+				return num
+	if lower.is_valid_int():
+		var num := int(lower)
+		if num >= 1 and num <= 6:
+			return num
+	return 0
+
+static func get_rarity_header(face_or_id: String, fallback_text: String = "") -> Dictionary:
+	var face_num: int = parse_face_number(face_or_id)
+	if face_num == 1:
+		return {
+			"text": "💀 Xịt",
+			"color": Color("#ff6b6b"),
+			"is_jackpot": false
+		}
+	if face_num == 6:
+		return {
+			"text": "🌟 Jackpot",
+			"color": Color("#ffd166"),
+			"is_jackpot": true
+		}
+	if face_num >= 2 and face_num <= 5:
+		return {
+			"text": "⚪ Thường",
+			"color": Color("#e2e8f0"),
+			"is_jackpot": false
+		}
+
+	var lower_text := fallback_text.to_lower()
+	if "jackpot" in lower_text:
+		return {
+			"text": "🌟 Jackpot",
+			"color": Color("#ffd166"),
+			"is_jackpot": true
+		}
+	if "xịt" in lower_text:
+		return {
+			"text": "💀 Xịt",
+			"color": Color("#ff6b6b"),
+			"is_jackpot": false
+		}
+	return {
+		"text": "⚪ Thường",
+		"color": Color("#e2e8f0"),
+		"is_jackpot": false
+	}
 
 static func get_item_info(item_id: String) -> Dictionary:
 	if ITEMS.has(item_id):
@@ -167,28 +230,37 @@ static func get_item_info(item_id: String) -> Dictionary:
 		var title: String = str(entry.get("title", entry.get("name", item_id))).strip_edges()
 		if title.is_empty():
 			title = item_id
+		var full_text: String = str(entry.get("full_text", "")).strip_edges()
 		var desc: String = str(entry.get("description", "")).strip_edges()
 		if desc.is_empty():
-			desc = str(entry.get("full_text", "")).strip_edges()
+			desc = full_text
 		if desc.is_empty():
 			desc = DEFAULT_DESCRIPTION
+		var body_text: String = full_text if not full_text.is_empty() else desc
 		var tier: String = _normalize_tier(str(entry.get("tier", "1")))
 		return {
 			"id": item_id,
 			"title": title,
 			"name": title,
 			"description": desc,
+			"body": body_text,
+			"rarity_header": get_rarity_header(item_id, body_text),
 			"tier": tier,
 			"icon": _load_icon(str(entry.get("icon_path", FALLBACK_ICON_PATH)))
 		}
 
 	var short_title := _extract_short_name(item_id)
 	var fallback_desc := _extract_description(item_id)
+	var body_fallback := item_id.strip_edges()
+	if body_fallback.is_empty():
+		body_fallback = fallback_desc
 	return {
 		"id": item_id,
 		"title": short_title,
 		"name": short_title,
 		"description": fallback_desc,
+		"body": body_fallback,
+		"rarity_header": get_rarity_header(item_id, body_fallback),
 		"tier": _infer_tier(item_id),
 		"icon": _load_icon(FALLBACK_ICON_PATH)
 	}

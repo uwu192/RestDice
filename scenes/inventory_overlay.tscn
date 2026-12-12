@@ -256,7 +256,17 @@ text = "Đang có: x1"
 [node name="HSeparator" type="HSeparator" parent="ItemDetailPanel/DetailCenter/DetailCard/MarginContainer/VBoxContainer"]
 layout_mode = 2
 
-[node name="DetailDescriptionLabel" type="Label" parent="ItemDetailPanel/DetailCenter/DetailCard/MarginContainer/VBoxContainer"]
+[node name="DetailContentBox" type="VBoxContainer" parent="ItemDetailPanel/DetailCenter/DetailCard/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DetailCategoryHeader" type="Label" parent="ItemDetailPanel/DetailCenter/DetailCard/MarginContainer/VBoxContainer/DetailContentBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "⚪ Thường"
+
+[node name="DetailDescriptionLabel" type="Label" parent="ItemDetailPanel/DetailCenter/DetailCard/MarginContainer/VBoxContainer/DetailContentBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2

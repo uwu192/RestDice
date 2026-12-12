@@ -527,15 +527,27 @@ func _start_roll_scene(selected_type: String) -> void:
 		_update_ui()
 	)
 	
-	# Khi xúc xắc dừng hẳn -> Lưu ngay vào kho đồ rồi mới bật Popup phần thưởng kèm phân loại Jackpot
+	# Khi xúc xắc dừng hẳn -> Cộng thưởng Jackpot (nếu có), lưu ngay vào kho đồ rồi mới bật Popup phần thưởng
 	dice_instance.roll_finished.connect(func(reward: String, winning_face: String):
 		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward, " | Mặt: ", winning_face)
+		_apply_jackpot_roll_bonus(selected_type, winning_face)
 		var reward_id: String = RewardCatalog.resolve_reward_id(reward, selected_type, winning_face)
 		$SaveManager.add_item(reward_id, 1)
+		_update_ui()
 		_show_reward_popup(reward, winning_face)
 	)
 	
 	add_child(dice_instance)
+
+func _apply_jackpot_roll_bonus(selected_type: String, winning_face: String) -> void:
+	if winning_face != "Face6":
+		return
+	if selected_type == "2":
+		roll["1"] += 1
+		print("Jackpot Tier 2! Cộng thêm 1 lượt xúc xắc Tier 1.")
+	elif selected_type == "3":
+		roll["2"] += 1
+		print("Jackpot Tier 3! Cộng thêm 1 lượt xúc xắc Tier 2.")
 
 # ==========================================
 # HIỆU ỨNG POPUP PHẦN THƯỞNG & JACKPOT

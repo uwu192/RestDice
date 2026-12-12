@@ -8,6 +8,7 @@ signal roll_finished(reward_name: String)
 @onready var impact_particles: GPUParticles3D = $SubViewportContainer/SubViewport/ImpactParticles
 @onready var impact_audio: AudioStreamPlayer = $ImpactAudio
 @onready var tier3_vignette: TextureRect = get_node_or_null("Tier3Vignette") as TextureRect
+@onready var scene_omni_light: OmniLight3D = get_node_or_null("OmniLight3D") as OmniLight3D
 
 @export var impact_sounds: Array[AudioStream] = []
 
@@ -85,6 +86,13 @@ signal roll_finished(reward_name: String)
 @export var tier3_vignette_alpha: float = 0.6
 @export var atmosphere_transition_time: float = 0.4
 
+@export_group("Tier 3 VFX")
+@export var tier3_idle_emission: float = 0.25
+@export var tier3_grab_emission: float = 1.2
+@export var tier3_peak_emission: float = 2.5
+@export var tier3_pulse_min_emission: float = 1.4
+@export var tier3_pulse_duration: float = 0.45
+
 const THROW_SAMPLE_WINDOW_MS: int = 120
 const MAX_RELEASE_PAUSE_MS: int = 65
 const ARENA_HALF_EXTENTS: Vector2 = Vector2(1.30, 0.70)
@@ -119,6 +127,10 @@ var world_environment: WorldEnvironment = null
 var base_light_energy: float = 1.0
 var base_ambient_energy: float = 1.0
 var _atmosphere_tween: Tween = null
+
+var tier3_face_materials: Dictionary = {}
+var _emission_tween: Tween = null
+var _emission_pulse_tween: Tween = null
 
 var base_fov: float = 75.0
 var target_fov: float = 75.0
@@ -175,6 +187,9 @@ func _ready() -> void:
 	# Áp dụng loại xúc xắc đã được truyền vào từ MainScreen trước khi add_child
 	_apply_dice_config(current_dice_type)
 
+func _exit_tree() -> void:
+	_kill_emission_tweens()
+
 # Hàm được MainScreen gọi khi chọn loại xúc xắc ("1", "2", "3")
 func set_dice_type(type: String) -> void:
 	current_dice_type = type
@@ -227,6 +242,8 @@ func _find_surface_index_by_name(mesh: Mesh, target_name: String) -> int:
 
 func _apply_dice_config(type: String) -> void:
 	active_face_rewards = DEFAULT_FACE_REWARDS.duplicate()
+	_kill_emission_tweens()
+	tier3_face_materials.clear()
 	_apply_tier3_atmosphere(type == "3")
 
 	var config: DiceConfig = _get_config_for_type(type)
@@ -287,6 +304,14 @@ func _apply_dice_config(type: String) -> void:
 			# Tạo độ bóng nhẹ cho bề mặt nhựa/acrylic để các góc bo bắt sáng đẹp hơn
 			mat.roughness = 0.32
 			mat.metallic = 0.05
+			if type == "3":
+				mat.emission_enabled = true
+				if config.face_emission_masks.size() > i and config.face_emission_masks[i] != null:
+					mat.emission_texture = config.face_emission_masks[i]
+				else:
+					mat.emission_texture = mat.albedo_texture
+				mat.emission_energy_multiplier = tier3_idle_emission
+				tier3_face_materials[face_name] = mat
 			dice_mesh.set_surface_override_material(surface_idx, mat)
 
 func _input(event: InputEvent) -> void:
@@ -364,6 +389,13 @@ func _try_grab_dice(mouse_pos: Vector2) -> void:
 			if charge_process_material != null:
 				charge_process_material.color = grab_face_color
 			charge_particles.emitting = true
+
+		if current_dice_type == "3" and not tier3_face_materials.is_empty():
+			_kill_emission_tweens()
+			_emission_tween = create_tween().set_parallel(true)
+			for mat in tier3_face_materials.values():
+				_emission_tween.tween_property(mat, "emission_energy_multiplier", tier3_grab_emission, 0.2)\
+					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 		_play_grab_sound()
 
@@ -718,6 +750,9 @@ func _on_dice_stopped() -> void:
 	if current_dice_type == "3" and aura_light != null:
 		_finalize_aura_light(winning_face, final_reward)
 
+	if current_dice_type == "3" and not tier3_face_materials.is_empty():
+		_finalize_tier3_emission(winning_face)
+
 	# Chờ hiệu ứng zoom cận mặt xúc xắc hoàn tất rồi mới phát tín hiệu mở Popup phần thưởng
 	await get_tree().create_timer(result_zoom_delay).timeout
 
@@ -802,6 +837,11 @@ func _setup_tier3_atmosphere() -> void:
 	if directional_light:
 		base_light_energy = directional_light.light_energy
 
+	if scene_omni_light == null and sub_viewport:
+		scene_omni_light = sub_viewport.get_node_or_null("OmniLight3D") as OmniLight3D
+	if scene_omni_light:
+		scene_omni_light.visible = true
+
 	if world_environment and world_environment.environment:
 		world_environment.environment = world_environment.environment.duplicate() as Environment
 		base_ambient_energy = world_environment.environment.ambient_light_energy
@@ -829,6 +869,9 @@ func _setup_tier3_atmosphere() -> void:
 func _apply_tier3_atmosphere(is_tier3: bool) -> void:
 	if _atmosphere_tween and _atmosphere_tween.is_running():
 		_atmosphere_tween.kill()
+
+	if scene_omni_light:
+		scene_omni_light.visible = not is_tier3
 
 	var has_env := world_environment != null and world_environment.environment != null
 	if directional_light == null and not has_env and tier3_vignette == null:
@@ -858,3 +901,38 @@ func _apply_tier3_atmosphere(is_tier3: bool) -> void:
 				if tier3_vignette:
 					tier3_vignette.visible = false
 			)
+
+func _kill_emission_tweens() -> void:
+	if _emission_tween and _emission_tween.is_running():
+		_emission_tween.kill()
+	_emission_tween = null
+	if _emission_pulse_tween and _emission_pulse_tween.is_running():
+		_emission_pulse_tween.kill()
+	_emission_pulse_tween = null
+
+func _finalize_tier3_emission(winning_face: String) -> void:
+	_kill_emission_tweens()
+	_emission_tween = create_tween().set_parallel(true)
+
+	for face_name in tier3_face_materials.keys():
+		var mat: StandardMaterial3D = tier3_face_materials[face_name]
+		if face_name == winning_face:
+			_emission_tween.tween_property(mat, "emission_energy_multiplier", tier3_peak_emission, 0.15)\
+				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			_emission_tween.tween_property(mat, "emission_energy_multiplier", tier3_idle_emission, 0.25)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	if tier3_face_materials.has(winning_face):
+		var winning_mat: StandardMaterial3D = tier3_face_materials[winning_face]
+		_emission_tween.chain().tween_callback(func():
+			if not is_inside_tree() or winning_mat == null:
+				return
+			if _emission_pulse_tween and _emission_pulse_tween.is_running():
+				_emission_pulse_tween.kill()
+			_emission_pulse_tween = create_tween().set_loops()
+			_emission_pulse_tween.tween_property(winning_mat, "emission_energy_multiplier", tier3_pulse_min_emission, tier3_pulse_duration)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_emission_pulse_tween.tween_property(winning_mat, "emission_energy_multiplier", tier3_peak_emission, tier3_pulse_duration)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		)

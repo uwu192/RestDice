@@ -18,14 +18,20 @@
 [ext_resource type="Texture2D" uid="uid://blawplqhldglp" path="res://material/Sprites/Dice/Gold/Gold_four.png" id="15_kw7ck"]
 [ext_resource type="Texture2D" uid="uid://n4xwakc6o4b6" path="res://material/Sprites/Dice/Gold/Gold_five.png" id="16_xh4up"]
 [ext_resource type="Texture2D" uid="uid://b482h0xkb8btl" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="17_6mnr0"]
-[ext_resource type="Texture2D" uid="uid://clvnbb3s2x7mu" path="res://material/Sprites/Dice/Dark/Dark_one.png" id="18_3ft07"]
+[ext_resource type="Texture2D" uid="uid://bbakslpodbmme" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_Mask_one.png" id="18_4lqd5"]
+[ext_resource type="Texture2D" uid="uid://bmlw3prpnal1w" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_mask_two.png" id="19_4lqd5"]
 [ext_resource type="PackedScene" uid="uid://d387s8ktl6xfq" path="res://material/Models/Dice.glb" id="19_40yhe"]
-[ext_resource type="Texture2D" uid="uid://c3j4prewu0j7g" path="res://material/Sprites/Dice/Dark/Dark_two.png" id="19_a3qg4"]
-[ext_resource type="Texture2D" uid="uid://v4i1daq4mfp4" path="res://material/Sprites/Dice/Dark/Dark_three.png" id="20_86obv"]
 [ext_resource type="Shape3D" uid="uid://sicws2e0qc4n" path="res://material/dice_convex_shape.tres" id="20_iycmy"]
-[ext_resource type="Texture2D" uid="uid://b7jwkhpesputs" path="res://material/Sprites/Dice/Dark/Dark_four.png" id="21_3v2ym"]
-[ext_resource type="Texture2D" uid="uid://fc8yx1cigrex" path="res://material/Sprites/Dice/Dark/Dark_five.png" id="22_jck24"]
-[ext_resource type="Texture2D" uid="uid://bydh46n4wam8t" path="res://material/Sprites/Dice/Dark/Dark_six.png" id="23_7kxf8"]
+[ext_resource type="Texture2D" uid="uid://cseyomnjghjbx" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_mask_three.png" id="20_va2jt"]
+[ext_resource type="Texture2D" uid="uid://cxgg8n3le3o83" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_mask_four.png" id="21_eearn"]
+[ext_resource type="Texture2D" uid="uid://c484lok4obgul" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_mask_five.png" id="22_nivpx"]
+[ext_resource type="Texture2D" uid="uid://bujwl8kbcr73" path="res://material/Sprites/Dice/Dark/Dark_Mask/Dark_mask_six.png" id="23_e7yp0"]
+[ext_resource type="Texture2D" uid="uid://clvnbb3s2x7mu" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_one.png" id="24_4lqd5"]
+[ext_resource type="Texture2D" uid="uid://c3j4prewu0j7g" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_two.png" id="25_4lqd5"]
+[ext_resource type="Texture2D" uid="uid://v4i1daq4mfp4" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_three.png" id="26_va2jt"]
+[ext_resource type="Texture2D" uid="uid://b7jwkhpesputs" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_four.png" id="27_eearn"]
+[ext_resource type="Texture2D" uid="uid://fc8yx1cigrex" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_five.png" id="28_nivpx"]
+[ext_resource type="Texture2D" uid="uid://bydh46n4wam8t" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_six.png" id="29_e7yp0"]
 
 [sub_resource type="Resource" id="Resource_650uu"]
 script = ExtResource("11_jknr0")
@@ -43,14 +49,19 @@ metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="Resource" id="Resource_40yhe"]
 script = ExtResource("11_jknr0")
-face_textures = Array[Texture2D]([ExtResource("18_3ft07"), ExtResource("19_a3qg4"), ExtResource("20_86obv"), ExtResource("21_3v2ym"), ExtResource("22_jck24"), ExtResource("23_7kxf8")])
+face_textures = Array[Texture2D]([ExtResource("24_4lqd5"), ExtResource("25_4lqd5"), ExtResource("26_va2jt"), ExtResource("27_eearn"), ExtResource("28_nivpx"), ExtResource("29_e7yp0")])
+face_emission_masks = Array[Texture2D]([ExtResource("18_4lqd5"), ExtResource("19_4lqd5"), ExtResource("20_va2jt"), ExtResource("21_eearn"), ExtResource("22_nivpx"), ExtResource("23_e7yp0")])
 face_rewards = Array[String](["💀 Xịt — Vé An Ủi: Không có đêm xả hơi lớn, đổi lấy 1 lượt lăn Xúc xắc Bạc miễn phí.", "⚪ Thường — Vé Leo Rank PC: Trọn buổi tối try-hard Valorant hoặc Liên Minh Huyền Thoại.", "⚪ Thường — Vé Mobile & Săn Đuổi: Trọn buổi tối cày Identity V hoặc Liên Quân Mobile.", "⚪ Thường — Vé Tự Do Tại Gia: Trọn buổi tối chơi Minecraft / Roblox HOẶC cày Anime / YouTube / Đánh đàn rồi đi ngủ sớm không báo thức.", "⚪ Thường — Vé Ra Ngoài Đổi Gió: Trọn buổi tối đi ăn ngoài một món khoái khẩu HOẶC đi xem phim rạp.", "🌟 Jackpot — Vé Đế Vương (VIP): Một buổi tối thích làm gì thì làm + 70k(Bánh,nước,nạp game,...)+vé roll loại 2"])
 metadata/_custom_type_script = "uid://d2myxdbc0pfpv"
 
 [sub_resource type="Environment" id="Environment_glow"]
+tonemap_mode = 3
 glow_enabled = true
-glow_intensity = 0.8
-glow_bloom = 0.15
+glow_levels/1 = 1.0
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_intensity = 1.0
+glow_bloom = 0.3
 glow_blend_mode = 0
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ht2ip"]
@@ -97,10 +108,6 @@ particles_anim_loop = false
 material = SubResource("StandardMaterial3D_charge_quad")
 size = Vector2(0.03, 0.03)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_girf1"]
-transparency = 1
-shading_mode = 0
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1t8qe"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ixbpy"]
@@ -120,6 +127,9 @@ tier_3_config = SubResource("Resource_40yhe")
 aura_throw_start_ratio = 0.8
 aura_throw_pulse_speed = 13.965
 aura_throw_pulse_amplitude = 0.36
+tier3_idle_emission = 2.0
+tier3_grab_emission = 2.0
+tier3_pulse_min_emission = 2.5
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1296577548]
 layout_mode = 0
@@ -142,6 +152,11 @@ render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=1820228962]
 environment = SubResource("Environment_glow")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(0.819152, -0.469846, 0.32899, 0, 0.573576, 0.819152, -0.573576, -0.67101, 0.469846, 0, 1.5, 0)
+light_energy = 0.85
+light_specular = 0.25
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=69536140]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.9, 0)
@@ -183,6 +198,9 @@ shape = ExtResource("20_iycmy")
 
 [node name="Dice" parent="SubViewportContainer/SubViewport/Dice" unique_id=1460882878 instance=ExtResource("19_40yhe")]
 
+[node name="Face2" parent="SubViewportContainer/SubViewport/Dice/Dice" index="0" unique_id=1886342962]
+layers = 2
+
 [node name="AuraLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dice" unique_id=1978829983]
 visible = false
 light_energy = 0.0
@@ -197,9 +215,9 @@ draw_pass_1 = SubResource("QuadMesh_charge")
 
 [node name="Wall" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=1619006199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.1, 0)
-material_override = SubResource("StandardMaterial3D_girf1")
 use_collision = true
 size = Vector3(0.12, 2.04, 2.04)
+material = SubResource("StandardMaterial3D_1t8qe")
 
 [node name="Wall2" type="CSGBox3D" parent="SubViewportContainer/SubViewport" unique_id=229962620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.1, 0)
@@ -231,7 +249,6 @@ use_collision = true
 size = Vector3(3.24, 0.12, 2.04)
 
 [node name="Tier3Vignette" type="TextureRect" parent="." unique_id=665173500]
-visible = false
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 15
@@ -243,7 +260,13 @@ mouse_filter = 2
 expand_mode = 1
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1717266454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7226782, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.4, -0.8)
+light_energy = 0.5
+light_specular = 0.12
+light_size = 0.35
+omni_range = 6.0
 
 [node name="ImpactAudio" type="AudioStreamPlayer" parent="." unique_id=1717046015]
 max_polyphony = 7
+
+[editable path="SubViewportContainer/SubViewport/Dice/Dice"]

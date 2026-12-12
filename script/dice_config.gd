@@ -7,6 +7,9 @@ extends Resource
 ## Kéo thả đúng 6 ảnh tương ứng từ Face1 đến Face6
 @export var face_textures: Array[Texture2D] = []
 
+## (Tùy chọn - Tier 3) Kéo thả 6 ảnh Emission Mask nền đen (#000000) tương ứng Face1 đến Face6
+@export var face_emission_masks: Array[Texture2D] = []
+
 ## Nhập 6 phần thưởng tương ứng từ Face1 đến Face6 (để trống sẽ giữ thưởng mặc định)
 @export var face_rewards: Array[String] = []
 

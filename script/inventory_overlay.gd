@@ -1,5 +1,7 @@
 extends Control
 
+signal item_redeemed(item_id: String)
+
 const INVENTORY_SLOT_SCENE: PackedScene = preload("res://scenes/inventory_slot.tscn")
 
 const TIER_STYLES: Dictionary = {
@@ -377,6 +379,8 @@ func _execute_redeem() -> void:
 		_reset_hold_state()
 		_close_detail_panel()
 		return
+
+	item_redeemed.emit(selected_item_id)
 
 	# 2. Nổ hạt RedeemParticles và phát âm thanh phân cấp theo Tier
 	_trigger_redeem_particles(selected_tier)

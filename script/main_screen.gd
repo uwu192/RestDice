@@ -87,6 +87,10 @@ func _ready() -> void:
 
 	if inventory_overlay:
 		inventory_overlay.hide()
+		if inventory_overlay.has_signal("item_redeemed") and not inventory_overlay.item_redeemed.is_connected(_on_inventory_item_redeemed):
+			inventory_overlay.item_redeemed.connect(_on_inventory_item_redeemed)
+		if not inventory_overlay.hidden.is_connected(_on_inventory_overlay_hidden):
+			inventory_overlay.hidden.connect(_on_inventory_overlay_hidden)
 
 	if inventory_button:
 		inventory_button.pressed.connect(_on_inventory_button_pressed)
@@ -548,19 +552,34 @@ func _apply_jackpot_roll_bonus(selected_type: String, winning_face: String) -> v
 	if winning_face != "Face6":
 		return
 	if selected_type == "1":
-		if tier1_jackpot_bonus_points > 0:
-			_add_tier3_points(tier1_jackpot_bonus_points)
-			pending_tier3_points += tier1_jackpot_bonus_points
-			print("Jackpot Tier 1! Cộng thêm %d điểm cho sidebar Tier 3." % tier1_jackpot_bonus_points)
+		print("Jackpot Tier 1! Vé đã được lưu vào kho đồ (sử dụng vé để nhận thêm %d điểm sidebar Tier 3)." % tier1_jackpot_bonus_points)
 	elif selected_type == "2":
 		roll["1"] += 1
-		if tier2_jackpot_bonus_points > 0:
-			_add_tier3_points(tier2_jackpot_bonus_points)
-			pending_tier3_points += tier2_jackpot_bonus_points
-		print("Jackpot Tier 2! Cộng thêm 1 lượt xúc xắc Tier 1 và %d điểm cho sidebar Tier 3." % tier2_jackpot_bonus_points)
+		print("Jackpot Tier 2! Cộng thêm 1 lượt xúc xắc Tier 1. Vé đã được lưu vào kho đồ (sử dụng vé để nhận thêm %d điểm sidebar Tier 3)." % tier2_jackpot_bonus_points)
 	elif selected_type == "3":
 		roll["2"] += 1
 		print("Jackpot Tier 3! Cộng thêm 1 lượt xúc xắc Tier 2.")
+
+func _on_inventory_item_redeemed(item_id: String) -> void:
+	var info: Dictionary = RewardCatalog.get_item_info(item_id)
+	var item_tier: String = str(info.get("tier", ""))
+	var rarity_info: Dictionary = info.get("rarity_header", {})
+	var is_jackpot: bool = bool(rarity_info.get("is_jackpot", false))
+	if not is_jackpot:
+		return
+
+	var bonus_points: int = 0
+	if item_tier == "1":
+		bonus_points = tier1_jackpot_bonus_points
+	elif item_tier == "2":
+		bonus_points = tier2_jackpot_bonus_points
+
+	if bonus_points > 0:
+		_add_tier3_points(bonus_points)
+		pending_tier3_points += bonus_points
+		$SaveManager.save_roll_data(roll, tier3_progress)
+		_update_ui()
+		print("Sử dụng vé Jackpot Tier %s! Cộng thêm %d điểm cho sidebar Tier 3." % [item_tier, bonus_points])
 
 # ==========================================
 # HIỆU ỨNG POPUP PHẦN THƯỞNG & JACKPOT
@@ -722,11 +741,17 @@ func _close_reward_popup() -> void:
 		active_dice_overlay = null
 	reward_popup_overlay.hide()
 
-func _on_reward_popup_hidden() -> void:
+func _flush_pending_tier3_animation() -> void:
 	if pending_tier3_points > 0:
 		var points_to_play: int = pending_tier3_points
 		pending_tier3_points = 0
 		_play_pending_tier3_animation(points_to_play)
+
+func _on_reward_popup_hidden() -> void:
+	_flush_pending_tier3_animation()
+
+func _on_inventory_overlay_hidden() -> void:
+	_flush_pending_tier3_animation()
 
 func _kill_popup_tweens() -> void:
 	if reward_tween and reward_tween.is_running():

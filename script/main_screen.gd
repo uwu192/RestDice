@@ -45,10 +45,19 @@ const CHIME_START_TIME: float = 1.58
 @export var tier3_target_button: Control
 
 @onready var roll_selection_panel = get_node_or_null("RollSelectionPanel")
-@onready var username_label: Label = get_node_or_null("UsernameLabel")
-@onready var back_to_menu_button: Button = get_node_or_null("BackToMenuButton")
-@onready var inventory_button: Button = get_node_or_null("InventoryButton")
+@onready var username_label: Label = get_node_or_null("%UsernameLabel")
+@onready var roll_count_label: Label = get_node_or_null("%Label")
+@onready var gold_label: Label = get_node_or_null("%Label2")
+@onready var reward_1_button: Button = get_node_or_null("%Reward1")
+@onready var reward_2_button: Button = get_node_or_null("%Reward2")
+@onready var screen_roll_button: Button = get_node_or_null("%Screen_roll")
+@onready var panel_selection: Control = get_node_or_null("%PanelSelection")
+@onready var select_dice_3_button: Control = get_node_or_null("%SelectDice3")
+@onready var back_to_menu_button: Button = get_node_or_null("%BackToMenuButton")
+@onready var inventory_button: Button = get_node_or_null("%InventoryButton")
 @onready var inventory_overlay: Control = get_node_or_null("%InventoryOverlay")
+@onready var reward_config_button: Button = get_node_or_null("%RewardConfigButton")
+@onready var reward_editor_overlay: Control = get_node_or_null("%RewardEditorOverlay")
 @onready var tier3_progress_bar: ProgressBar = %Tier3ProgressBar
 @onready var tier3_progress_label: Label = %Tier3ProgressLabel
 @onready var tier3_audio: AudioStreamPlayer = %Tier3Audio
@@ -94,6 +103,14 @@ func _ready() -> void:
 
 	if inventory_button:
 		inventory_button.pressed.connect(_on_inventory_button_pressed)
+
+	if reward_editor_overlay:
+		reward_editor_overlay.hide()
+		if reward_editor_overlay.has_signal("rewards_saved") and not reward_editor_overlay.rewards_saved.is_connected(_on_rewards_saved):
+			reward_editor_overlay.rewards_saved.connect(_on_rewards_saved)
+
+	if reward_config_button:
+		reward_config_button.pressed.connect(_on_reward_config_button_pressed)
 
 	if claim_button:
 		claim_button.pressed.connect(_close_reward_popup)
@@ -157,6 +174,17 @@ func _on_inventory_button_pressed() -> void:
 	if inventory_overlay and inventory_overlay.has_method("open_inventory"):
 		inventory_overlay.open_inventory($SaveManager)
 
+func _on_reward_config_button_pressed() -> void:
+	if reward_editor_overlay and reward_editor_overlay.has_method("open_overlay"):
+		reward_editor_overlay.open_overlay($SaveManager)
+
+func _on_rewards_saved(tier_key: String) -> void:
+	$SaveManager.load_and_apply_user_rewards()
+	if inventory_overlay and inventory_overlay.has_method("refresh_grid"):
+		inventory_overlay.refresh_grid()
+	_update_ui()
+	print("[MainScreen] Đã nạp lại và làm mới phần thưởng sau khi lưu Tier %s." % tier_key)
+
 func _go_to_main_menu() -> void:
 	if ResourceLoader.exists(MAIN_MENU_SCENE):
 		get_tree().change_scene_to_file.call_deferred(MAIN_MENU_SCENE)
@@ -200,22 +228,28 @@ func _buy(type: String, current_button: Button) -> void:
 func _update_ui() -> void:
 	if username_label:
 		username_label.text = "Xin chào, " + username
-	$Label.text = "Hiện đang có " + str(roll) + " lượt roll"
-	$Label2.text = "Hiện đang có " + str(int(gold)) + " vàng"
+	if roll_count_label:
+		roll_count_label.text = "Hiện đang có " + str(roll) + " lượt roll"
+	if gold_label:
+		gold_label.text = "Hiện đang có " + str(int(gold)) + " vàng"
 
 func _turn_off_all_buttons(status: bool) -> void:
-	$Reward1.disabled = status
-	$Reward2.disabled = status
+	if reward_1_button:
+		reward_1_button.disabled = status
+	if reward_2_button:
+		reward_2_button.disabled = status
 	if back_to_menu_button:
 		back_to_menu_button.disabled = status
 	if inventory_button:
 		inventory_button.disabled = status
+	if reward_config_button:
+		reward_config_button.disabled = status
 
 func _on_reward_1_pressed() -> void:
-	_buy("1", $Reward1)
+	_buy("1", reward_1_button)
 
 func _on_reward_2_pressed() -> void:
-	_buy("2", $Reward2)
+	_buy("2", reward_2_button)
 
 func _add_tier3_points(amount: int) -> void:
 	tier3_progress += amount
@@ -364,13 +398,11 @@ func _play_pending_tier3_animation(points: int) -> void:
 func _get_tier3_target_button() -> Control:
 	if tier3_target_button != null and is_instance_valid(tier3_target_button):
 		return tier3_target_button
-	var select_dice_3 := get_node_or_null("PanelSelection/SelectDice3") as Control
-	if select_dice_3 != null and select_dice_3.is_visible_in_tree():
-		return select_dice_3
-	var screen_roll_btn := get_node_or_null("Screen_roll") as Control
-	if screen_roll_btn != null:
-		return screen_roll_btn
-	return select_dice_3
+	if select_dice_3_button != null and select_dice_3_button.is_visible_in_tree():
+		return select_dice_3_button
+	if screen_roll_button != null:
+		return screen_roll_button
+	return select_dice_3_button
 
 func _get_or_create_orb_texture() -> Texture2D:
 	if tier3_orb_texture != null:
@@ -492,7 +524,8 @@ func _update_near_full_pulse() -> void:
 # ==========================================
 
 func _on_screen_roll_pressed() -> void:
-	$PanelSelection.visible = not $PanelSelection.visible
+	if panel_selection:
+		panel_selection.visible = not panel_selection.visible
 
 func _SelectDice1_pressed() -> void:
 	_start_roll_scene("1")
@@ -504,14 +537,16 @@ func _SelectDice3_pressed() -> void:
 	_start_roll_scene("3")
 
 func ClosePanel_pressed() -> void:
-	$PanelSelection.hide()
+	if panel_selection:
+		panel_selection.hide()
 
 func _start_roll_scene(selected_type: String) -> void:
 	if roll[selected_type] <= 0:
 		print("Bạn không có lượt roll loại ", selected_type, "!")
 		return
 		
-	$PanelSelection.hide()
+	if panel_selection:
+		panel_selection.hide()
 	
 	var dice_instance = DICE_OVERLAY_SCENE.instantiate()
 	active_dice_overlay = dice_instance

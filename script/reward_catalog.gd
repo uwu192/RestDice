@@ -282,6 +282,148 @@ static func load_and_apply_user_rewards(configs: Dictionary = {}) -> bool:
 	_runtime_items = updated_runtime
 	return true
 
+static func is_face_editable(face_number: int) -> bool:
+	return face_number >= 2 and face_number <= 5
+
+static func get_tier_faces(tier_key: String) -> Array[Dictionary]:
+	var normalized_tier: String = _normalize_tier(tier_key)
+	var catalog: Dictionary = _get_active_catalog()
+	var faces: Array[Dictionary] = []
+
+	for face_num in range(1, 7):
+		var face_key: String = "Face%d" % face_num
+		var default_id: String = "t%s_face%d" % [normalized_tier, face_num]
+		var default_entry: Dictionary = ITEMS.get(default_id, {})
+		var active_entry: Dictionary = catalog.get(default_id, default_entry)
+
+		var item_id: String = str(active_entry.get("id", default_id)).strip_edges()
+		if item_id.is_empty():
+			item_id = default_id
+		var title: String = str(active_entry.get("title", default_entry.get("title", default_id))).strip_edges()
+		var description: String = str(active_entry.get("description", default_entry.get("description", DEFAULT_DESCRIPTION))).strip_edges()
+		var icon_path: String = str(default_entry.get("icon_path", FALLBACK_ICON_PATH))
+
+		faces.append({
+			"face_number": face_num,
+			"face_key": face_key,
+			"id": item_id,
+			"title": title,
+			"description": description,
+			"tier": normalized_tier,
+			"icon_path": icon_path,
+			"icon": _load_icon(icon_path),
+			"editable": is_face_editable(face_num),
+			"rarity_header": get_rarity_header(face_key, description)
+		})
+
+	return faces
+
+static func save_tier_rewards(tier_key: String, edited_faces: Dictionary) -> bool:
+	var normalized_tier: String = _normalize_tier(tier_key)
+	export_default_rewards_if_missing()
+
+	var full_data: Dictionary = _build_current_config_dictionary()
+	var tier_dict: Dictionary = full_data.get(normalized_tier, {})
+
+	for face_num in range(2, 6):
+		var face_key: String = "Face%d" % face_num
+		if not edited_faces.has(face_key) and not edited_faces.has(face_num):
+			continue
+
+		var raw_edit = edited_faces.get(face_key, edited_faces.get(face_num, null))
+		if typeof(raw_edit) != TYPE_DICTIONARY:
+			continue
+
+		var default_id: String = "t%s_face%d" % [normalized_tier, face_num]
+		var existing: Dictionary = tier_dict.get(face_key, {})
+		var item_id: String = str(existing.get("id", default_id)).strip_edges()
+		if item_id.is_empty():
+			item_id = default_id
+
+		var new_desc: String = str(raw_edit.get("description", existing.get("description", ""))).strip_edges()
+		if new_desc.is_empty():
+			new_desc = str(existing.get("description", DEFAULT_DESCRIPTION)).strip_edges()
+
+		var new_title: String = str(raw_edit.get("title", existing.get("title", ""))).strip_edges()
+		if new_title.is_empty():
+			new_title = _extract_short_name(new_desc)
+
+		tier_dict[face_key] = {
+			"id": item_id,
+			"title": new_title,
+			"description": new_desc,
+			"tier": normalized_tier
+		}
+
+	full_data[normalized_tier] = tier_dict
+
+	var file := FileAccess.open(REWARDS_CONFIG_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("[RewardCatalog] Không thể ghi đè file cấu hình tại %s (Lỗi: %d)" % [REWARDS_CONFIG_PATH, FileAccess.get_open_error()])
+		return false
+
+	file.store_string(JSON.stringify(full_data, "\t"))
+	file.close()
+	print("[RewardCatalog] Đã lưu ghi đè phần thưởng Tier %s vào %s" % [normalized_tier, REWARDS_CONFIG_PATH])
+	return true
+
+static func _build_current_config_dictionary() -> Dictionary:
+	var result: Dictionary = {}
+	var existing_root: Dictionary = {}
+
+	if FileAccess.file_exists(REWARDS_CONFIG_PATH):
+		var file := FileAccess.open(REWARDS_CONFIG_PATH, FileAccess.READ)
+		if file != null:
+			var content := file.get_as_text()
+			file.close()
+			var json := JSON.new()
+			if json.parse(content) == OK and typeof(json.data) == TYPE_DICTIONARY:
+				existing_root = json.data
+
+	var catalog: Dictionary = _get_active_catalog()
+	for t_key in TIER_KEYS:
+		var tier_dict: Dictionary = {}
+		var existing_tier = existing_root.get(t_key, null)
+
+		for i in range(6):
+			var face_num: int = i + 1
+			var face_key: String = "Face%d" % face_num
+			var default_id: String = "t%s_face%d" % [t_key, face_num]
+			var default_entry: Dictionary = ITEMS.get(default_id, {})
+			var active_entry: Dictionary = catalog.get(default_id, default_entry)
+
+			var raw_face = null
+			if typeof(existing_tier) == TYPE_DICTIONARY:
+				raw_face = existing_tier.get(face_key, null)
+			elif typeof(existing_tier) == TYPE_ARRAY and i < existing_tier.size():
+				raw_face = existing_tier[i]
+
+			var item_id: String = default_id
+			var title: String = str(active_entry.get("title", default_entry.get("title", default_id))).strip_edges()
+			var description: String = str(active_entry.get("description", default_entry.get("description", DEFAULT_DESCRIPTION))).strip_edges()
+
+			if typeof(raw_face) == TYPE_DICTIONARY:
+				var parsed_id := str(raw_face.get("id", "")).strip_edges()
+				if not parsed_id.is_empty():
+					item_id = parsed_id
+				var parsed_title := str(raw_face.get("title", "")).strip_edges()
+				if not parsed_title.is_empty():
+					title = parsed_title
+				var parsed_desc := str(raw_face.get("description", "")).strip_edges()
+				if not parsed_desc.is_empty():
+					description = parsed_desc
+
+			tier_dict[face_key] = {
+				"id": item_id,
+				"title": title,
+				"description": description,
+				"tier": t_key
+			}
+
+		result[t_key] = tier_dict
+
+	return result
+
 static func _get_active_catalog() -> Dictionary:
 	if _runtime_items.is_empty():
 		return ITEMS

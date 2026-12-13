@@ -169,6 +169,9 @@ func export_default_rewards_if_missing(configs: Dictionary = {}) -> bool:
 func load_and_apply_user_rewards(configs: Dictionary = {}) -> bool:
 	return RewardCatalog.load_and_apply_user_rewards(configs)
 
+func save_tier_rewards(tier_key: String, edited_faces: Dictionary) -> bool:
+	return RewardCatalog.save_tier_rewards(tier_key, edited_faces)
+
 func _save_current_state() -> void:
 	var roll_to_save: Dictionary = _cached_roll
 	var tier3_to_save: int = _cached_tier3_progress

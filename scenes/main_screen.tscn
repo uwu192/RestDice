@@ -8,6 +8,277 @@
 [ext_resource type="Texture2D" uid="uid://dctaufbyeiysm" path="res://assets/glow_orb.tres" id="4_glow_orb"]
 [ext_resource type="AudioStream" uid="uid://bm6q3a3aswlrt" path="res://material/Audio/SFX/SidebarDiceTier3/energy_bar_fill_1_sfx.mp3" id="5_energy_fill"]
 [ext_resource type="PackedScene" path="res://scenes/inventory_overlay.tscn" id="6_inventory_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/reward_editor_overlay.tscn" id="7_reward_editor_overlay"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Classic/Classic_six.png" id="8_classic_dice"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="9_gold_dice"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_six.png" id="10_dark_dice"]
+
+[sub_resource type="Gradient" id="Gradient_bg"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.050980393, 0.0627451, 0.105882354, 1, 0.07450981, 0.09411765, 0.15686275, 1, 0.043137256, 0.05490196, 0.09411765, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bg"]
+gradient = SubResource("Gradient_bg")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.35)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.09411765, 0.11372549, 0.16862746, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24313726, 0.30588236, 0.44313726, 0.65)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_gold"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.18039216, 0.15294118, 0.09019608, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.81960785, 0.4, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_rolls"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09803922, 0.14509805, 0.21568628, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29803923, 0.7882353, 0.9411765, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_section_panel"]
+bg_color = Color(0.09803922, 0.11764706, 0.17254902, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23137255, 0.28627452, 0.41568628, 0.7)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_tier1"]
+bg_color = Color(0.13725491, 0.15686275, 0.22352941, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.79607844, 0.8352941, 0.88235295, 0.65)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_tier2"]
+bg_color = Color(0.16078432, 0.15294118, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.81960785, 0.4, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_tier3"]
+bg_color = Color(0.08627451, 0.13725491, 0.19215687, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.9607843, 1, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.1254902, 0.56078434, 0.45490196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32941177, 0.8980392, 0.7411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.1254902, 0.56078434, 0.45490196, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_hover"]
+bg_color = Color(0.16470589, 0.6666667, 0.5411765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.54901963, 0.96862745, 0.84705883, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.16470589, 0.6666667, 0.5411765, 0.45)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_pressed"]
+bg_color = Color(0.09411765, 0.43529412, 0.3529412, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32941177, 0.8980392, 0.7411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+bg_color = Color(0.16470589, 0.2, 0.29411766, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.41568628, 0.50980395, 0.7254902, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_hover"]
+bg_color = Color(0.21960784, 0.26666668, 0.3882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5882353, 0.6901961, 0.9411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_pressed"]
+bg_color = Color(0.1254902, 0.15294118, 0.22745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.41568628, 0.50980395, 0.7254902, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold"]
+bg_color = Color(0.4509804, 0.34117648, 0.105882354, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.81960785, 0.4, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold_hover"]
+bg_color = Color(0.56078434, 0.42745098, 0.13725491, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.9098039, 0.627451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold_pressed"]
+bg_color = Color(0.36078432, 0.27058825, 0.08235294, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.81960785, 0.4, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar_panel"]
+bg_color = Color(0.07058824, 0.105882354, 0.16078432, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.9607843, 1, 0.55)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0.9607843, 1, 0.14)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
+bg_color = Color(0.043137256, 0.0627451, 0.101960786, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18039216, 0.36078432, 0.4509804, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
+bg_color = Color(0, 0.85882354, 0.9411765, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_panel"]
+bg_color = Color(0.105882354, 0.1254902, 0.18039216, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29803923, 0.7882353, 0.9411765, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 22
 
 [sub_resource type="Gradient" id="Gradient_lushf"]
 offsets = PackedFloat32Array(0, 0.018292682, 1)
@@ -34,22 +305,18 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.9607843, 0.77254903, 0.25882354, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 shadow_color = Color(0, 0, 0, 0.5019608)
-shadow_size = 12
+shadow_size = 16
 
 [node name="MainScreen" type="Control" unique_id=1823227599]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1.0
-offset_top = -1.0
-offset_right = -1.0
-offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_aum10")
@@ -58,55 +325,16 @@ jackpot_reward_sound = ExtResource("3_23dc1")
 tier3_refill_sound = ExtResource("5_energy_fill")
 tier3_orb_texture = ExtResource("4_glow_orb")
 
-[node name="Label" type="Label" parent="." unique_id=575047567]
-layout_mode = 0
-offset_left = 309.0
-offset_top = 75.0
-offset_right = 485.0
-offset_bottom = 166.0
-text = "Số lượt hiện tại: 0"
-
-[node name="Reward1" type="Button" parent="." unique_id=1306434254]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 331.0
-offset_top = 160.0
-offset_right = -714.0
-offset_bottom = -413.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Test 1
-(15xu)"
-
-[node name="Reward2" type="Button" parent="." unique_id=757189191]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 525.0
-offset_top = 155.0
-offset_right = -520.0
-offset_bottom = -418.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Test 2
-(45xu)"
-
-[node name="Label2" type="Label" parent="." unique_id=2036230077]
-modulate = Color(0.3755271, 0.80532277, 0.9072257, 1)
-self_modulate = Color(0.7842803, 0.6979457, 0.8910818, 1)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 31.0
-offset_top = 62.0
-offset_right = -995.0
-offset_bottom = -458.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_bg")
+expand_mode = 1
 
 [node name="SaveManager" type="Node" parent="." unique_id=1378379789]
 script = ExtResource("2_lushf")
@@ -116,128 +344,508 @@ script = ExtResource("3_w87pm")
 
 [node name="HTTPRequest" type="HTTPRequest" parent="HabiticaAPI" unique_id=277725237]
 
-[node name="Screen_roll" type="Button" parent="." unique_id=1611877582]
-layout_mode = 0
-offset_left = 194.0
-offset_top = 242.0
-offset_right = 253.0
-offset_bottom = 307.0
-text = "Start screen roll"
-
-[node name="InventoryButton" type="Button" parent="." unique_id=148680609]
-layout_mode = 0
-offset_left = 194.0
-offset_top = 325.0
-offset_right = 314.0
-offset_bottom = 375.0
-text = "Kho đồ"
-
-[node name="PanelSelection" type="Panel" parent="." unique_id=1814807550]
-visible = false
-layout_mode = 0
-offset_left = 349.0
-offset_top = 260.0
-offset_right = 1113.0
-offset_bottom = 640.0
-
-[node name="SelectDice1" type="Button" parent="PanelSelection" unique_id=971907542]
+[node name="MainMargin" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.062000003
-anchor_top = 0.5
-anchor_right = 0.21200001
-anchor_bottom = 0.88000005
-offset_left = -0.08600044
-offset_top = -1.0
-offset_right = -0.036003113
-offset_bottom = 0.039993286
-text = "Roll 1"
-
-[node name="SelectDice2" type="Button" parent="PanelSelection" unique_id=315405674]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.062000003
-anchor_top = 0.5
-anchor_right = 0.21200001
-anchor_bottom = 0.88000005
-offset_left = 265.91397
-offset_top = -1.0
-offset_right = 265.964
-offset_bottom = 0.039978027
-text = "Roll 2"
-
-[node name="SelectDice3" type="Button" parent="PanelSelection" unique_id=1565228666]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.062000003
-anchor_top = 0.5
-anchor_right = 0.21200001
-anchor_bottom = 0.88000005
-offset_left = 509.91397
-offset_top = -1.0
-offset_right = 509.964
-offset_bottom = 0.039978027
-text = "Roll 3"
-
-[node name="ClosePanelSelection" type="Button" parent="PanelSelection" unique_id=406384708]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.062000003
-anchor_top = 0.5
-anchor_right = 0.21200001
-anchor_bottom = 0.88000005
-offset_left = 652.632
-offset_top = -188.0
-offset_right = 601.682
-offset_bottom = -278.40002
-text = "X"
-
-[node name="UsernameLabel" type="Label" parent="." unique_id=130289704]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-theme_override_font_sizes/font_size = 22
-text = "Đang tải tài khoản"
-
-[node name="BackToMenuButton" type="Button" parent="." unique_id=1188027367]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = -8.0
-offset_bottom = 8.0
-grow_horizontal = 0
-text = "<- Menu/ Edit API"
-
-[node name="Tier3Sidebar" type="VBoxContainer" parent="." unique_id=1693870046]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -76.0
-offset_top = -135.0
-offset_right = -24.0
-offset_bottom = 135.0
-grow_horizontal = 0
+anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="MainVBox" type="VBoxContainer" parent="MainMargin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TopBarPanel" type="PanelContainer" parent="MainMargin/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="TopBarMargin" type="MarginContainer" parent="MainMargin/MainVBox/TopBarPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 12
+
+[node name="TopBarRow" type="HBoxContainer" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ProfileBox" type="VBoxContainer" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 1
 
-[node name="Tier3ProgressBar" type="ProgressBar" parent="Tier3Sidebar" unique_id=300442467]
+[node name="UsernameLabel" type="Label" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow/ProfileBox" unique_id=130289704]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 240)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9529412, 0.96862745, 1, 1)
+theme_override_font_sizes/font_size = 21
+text = "Đang tải tài khoản..."
+
+[node name="AppSubtitle" type="Label" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow/ProfileBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5803922, 0.654902, 0.7882353, 1)
+theme_override_font_sizes/font_size = 12
+text = "RESTDICE • Hệ thống phần thưởng Habitica"
+
+[node name="GoldPill" type="PanelContainer" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill_gold")
+
+[node name="Label2" type="Label" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow/GoldPill" unique_id=2036230077]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85882354, 0.4509804, 1)
+theme_override_font_sizes/font_size = 15
+text = "Hiện đang có 0 vàng"
+
+[node name="RollsPill" type="PanelContainer" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill_rolls")
+
+[node name="Label" type="Label" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow/RollsPill" unique_id=575047567]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7529412, 0.92156863, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Số lượt hiện tại: 0"
+
+[node name="BackToMenuButton" type="Button" parent="MainMargin/MainVBox/TopBarPanel/TopBarMargin/TopBarRow" unique_id=1188027367]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "← Menu / API"
+
+[node name="ContentRow" type="HBoxContainer" parent="MainMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="CenterStage" type="CenterContainer" parent="MainMargin/MainVBox/ContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CenterColumn" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ShopPanel" type="PanelContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_section_panel")
+
+[node name="ShopMargin" type="MarginContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="ShopVBox" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ShopHeader" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ShopTitle" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 20
+text = "Cửa hàng lượt lăn xúc xắc"
+horizontal_alignment = 1
+
+[node name="ShopSubtitle" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6862745, 0.74509805, 0.85490197, 1)
+theme_override_font_sizes/font_size = 13
+text = "Dùng vàng Habitica để mua lượt quay xúc xắc và tích điểm mở khóa Tier 3"
+horizontal_alignment = 1
+
+[node name="ShopCardsRow" type="HBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Tier1ShopCard" type="PanelContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow"]
+custom_minimum_size = Vector2(276, 224)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_tier1")
+
+[node name="Margin" type="MarginContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin/VBox"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("8_classic_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92156863, 0.94509804, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "Xúc xắc Tier 1"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6862745, 0.74509805, 0.85490197, 1)
+theme_override_font_sizes/font_size = 12
+text = "Classic • Phần thưởng nhanh"
+horizontal_alignment = 1
+
+[node name="Reward1" type="Button" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin/VBox" unique_id=1306434254]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "Mua Tier 1 (15 xu)"
+
+[node name="Tier2ShopCard" type="PanelContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow"]
+custom_minimum_size = Vector2(276, 224)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_tier2")
+
+[node name="Margin" type="MarginContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin/VBox"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("9_gold_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85882354, 0.4509804, 1)
+theme_override_font_sizes/font_size = 16
+text = "Xúc xắc Tier 2"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8862745, 0.8235294, 0.6745098, 1)
+theme_override_font_sizes/font_size = 12
+text = "Gold • Phần thưởng cao cấp"
+horizontal_alignment = 1
+
+[node name="Reward2" type="Button" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin/VBox" unique_id=757189191]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold_pressed")
+text = "Mua Tier 2 (45 xu)"
+
+[node name="ActionsRow" type="HBoxContainer" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Screen_roll" type="Button" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ActionsRow" unique_id=1611877582]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(248, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+text = "🎲 Lăn Xúc Xắc"
+
+[node name="InventoryButton" type="Button" parent="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ActionsRow" unique_id=148680609]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(188, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "🎒 Kho đồ"
+
+[node name="Tier3SidebarPanel" type="PanelContainer" parent="MainMargin/MainVBox/ContentRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar_panel")
+
+[node name="SidebarMargin" type="MarginContainer" parent="MainMargin/MainVBox/ContentRow/Tier3SidebarPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="Tier3Sidebar" type="VBoxContainer" parent="MainMargin/MainVBox/ContentRow/Tier3SidebarPanel/SidebarMargin" unique_id=1693870046]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Tier3Header" type="Label" parent="MainMargin/MainVBox/ContentRow/Tier3SidebarPanel/SidebarMargin/Tier3Sidebar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9607843, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "TIER 3"
+horizontal_alignment = 1
+
+[node name="Tier3ProgressBar" type="ProgressBar" parent="MainMargin/MainVBox/ContentRow/Tier3SidebarPanel/SidebarMargin/Tier3Sidebar" unique_id=300442467]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 250)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
 max_value = 10.0
 fill_mode = 3
 show_percentage = false
 
-[node name="Tier3ProgressLabel" type="Label" parent="Tier3Sidebar" unique_id=818542482]
+[node name="Tier3ProgressLabel" type="Label" parent="MainMargin/MainVBox/ContentRow/Tier3SidebarPanel/SidebarMargin/Tier3Sidebar" unique_id=818542482]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9607843, 1, 1)
+theme_override_font_sizes/font_size = 13
 text = "0 / 10"
 horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="MainMargin/MainVBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="RewardConfigButton" type="Button" parent="MainMargin/MainVBox/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(212, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "⚙ Phần thưởng xúc xắc"
+
+[node name="PanelSelection" type="ColorRect" parent="." unique_id=1814807550]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="PanelSelection"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SelectionPanel" type="PanelContainer" parent="PanelSelection/CenterContainer"]
+custom_minimum_size = Vector2(720, 390)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
+
+[node name="Margin" type="MarginContainer" parent="PanelSelection/CenterContainer/SelectionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="SelectionTitle" type="Label" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 21
+text = "Chọn xúc xắc để lăn"
+
+[node name="ClosePanelSelection" type="Button" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/HeaderRow" unique_id=406384708]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="HSeparator" type="HSeparator" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="DiceOptionsRow" type="HBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="OptionTier1" type="PanelContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow"]
+custom_minimum_size = Vector2(204, 248)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_tier1")
+
+[node name="Margin" type="MarginContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1/Margin/VBox"]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("8_classic_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92156863, 0.94509804, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tier 1 • Classic"
+horizontal_alignment = 1
+
+[node name="SelectDice1" type="Button" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1/Margin/VBox" unique_id=971907542]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+text = "Lăn Tier 1"
+
+[node name="OptionTier2" type="PanelContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow"]
+custom_minimum_size = Vector2(204, 248)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_tier2")
+
+[node name="Margin" type="MarginContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2/Margin/VBox"]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("9_gold_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tier 2 • Gold"
+horizontal_alignment = 1
+
+[node name="SelectDice2" type="Button" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2/Margin/VBox" unique_id=315405674]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold_pressed")
+text = "Lăn Tier 2"
+
+[node name="OptionTier3" type="PanelContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow"]
+custom_minimum_size = Vector2(204, 248)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_tier3")
+
+[node name="Margin" type="MarginContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3/Margin/VBox"]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("10_dark_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9607843, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tier 3 • Dark"
+horizontal_alignment = 1
+
+[node name="SelectDice3" type="Button" parent="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3/Margin/VBox" unique_id=1565228666]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+text = "Lăn Tier 3"
 
 [node name="RewardPopupOverlay" type="ColorRect" parent="." unique_id=981060015]
 unique_name_in_owner = true
@@ -337,6 +945,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
 text = "Nhận thưởng!"
 
 [node name="RewardAudio" type="AudioStreamPlayer" parent="." unique_id=1043338578]
@@ -350,10 +961,15 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
-[connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]
-[connection signal="pressed" from="Screen_roll" to="." method="_on_screen_roll_pressed"]
-[connection signal="pressed" from="PanelSelection/SelectDice1" to="." method="_SelectDice1_pressed"]
-[connection signal="pressed" from="PanelSelection/SelectDice2" to="." method="_SelectDice2_pressed"]
-[connection signal="pressed" from="PanelSelection/SelectDice3" to="." method="_SelectDice3_pressed"]
-[connection signal="pressed" from="PanelSelection/ClosePanelSelection" to="." method="ClosePanel_pressed"]
+[node name="RewardEditorOverlay" parent="." instance=ExtResource("7_reward_editor_overlay")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[connection signal="pressed" from="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier1ShopCard/Margin/VBox/Reward1" to="." method="_on_reward_1_pressed"]
+[connection signal="pressed" from="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ShopPanel/ShopMargin/ShopVBox/ShopCardsRow/Tier2ShopCard/Margin/VBox/Reward2" to="." method="_on_reward_2_pressed"]
+[connection signal="pressed" from="MainMargin/MainVBox/ContentRow/CenterStage/CenterColumn/ActionsRow/Screen_roll" to="." method="_on_screen_roll_pressed"]
+[connection signal="pressed" from="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier1/Margin/VBox/SelectDice1" to="." method="_SelectDice1_pressed"]
+[connection signal="pressed" from="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier2/Margin/VBox/SelectDice2" to="." method="_SelectDice2_pressed"]
+[connection signal="pressed" from="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/DiceOptionsRow/OptionTier3/Margin/VBox/SelectDice3" to="." method="_SelectDice3_pressed"]
+[connection signal="pressed" from="PanelSelection/CenterContainer/SelectionPanel/Margin/VBox/HeaderRow/ClosePanelSelection" to="." method="ClosePanel_pressed"]

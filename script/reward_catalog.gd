@@ -424,6 +424,37 @@ static func get_item_info(item_id: String) -> Dictionary:
 		"icon": _load_icon(FALLBACK_ICON_PATH)
 	}
 
+static func is_tier1_or_tier2_jackpot(item_id: String) -> bool:
+	var info: Dictionary = get_item_info(item_id)
+	var item_tier: String = str(info.get("tier", ""))
+	var rarity_info: Dictionary = info.get("rarity_header", {})
+	var is_jackpot: bool = bool(rarity_info.get("is_jackpot", false))
+	return is_jackpot and item_tier in ["1", "2"]
+
+static func get_selectable_jackpot_rewards(tier: String) -> Array[Dictionary]:
+	var normalized_tier: String = _normalize_tier(tier)
+	var catalog: Dictionary = _get_active_catalog()
+	var results: Array[Dictionary] = []
+
+	for face_num in range(1, 6):
+		var default_id: String = "t%s_face%d" % [normalized_tier, face_num]
+		var resolved_id: String = default_id
+		if catalog.has(default_id):
+			var raw_entry: Dictionary = catalog[default_id]
+			var custom_id: String = str(raw_entry.get("id", default_id)).strip_edges()
+			if not custom_id.is_empty():
+				resolved_id = custom_id
+
+		var info: Dictionary = get_item_info(resolved_id)
+		var title: String = str(info.get("title", "")).strip_edges()
+		if "xịt" in title.to_lower():
+			continue
+
+		info["face_number"] = face_num
+		results.append(info)
+
+	return results
+
 static func _normalize_tier(raw_tier: String) -> String:
 	var cleaned := raw_tier.strip_edges()
 	if cleaned in ["1", "2", "3"]:

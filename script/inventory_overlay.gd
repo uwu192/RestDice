@@ -1,6 +1,7 @@
 extends Control
 
 signal item_redeemed(item_id: String)
+signal jackpot_reward_selected(chosen_item_id: String)
 
 const INVENTORY_SLOT_SCENE: PackedScene = preload("res://scenes/inventory_slot.tscn")
 
@@ -54,17 +55,28 @@ const TIER_STYLES: Dictionary = {
 @onready var hold_charge_audio: AudioStreamPlayer = %HoldChargeAudio
 @onready var redeem_burst_audio: AudioStreamPlayer = %RedeemBurstAudio
 
+@onready var jackpot_choice_panel: Control = get_node_or_null("%JackpotChoicePanel")
+@onready var jackpot_choice_card: PanelContainer = get_node_or_null("%JackpotChoiceCard")
+@onready var jackpot_choice_badge: Label = get_node_or_null("%JackpotChoiceBadge")
+@onready var jackpot_choice_title: Label = get_node_or_null("%JackpotChoiceTitle")
+@onready var jackpot_choice_subtitle: Label = get_node_or_null("%JackpotChoiceSubtitle")
+@onready var jackpot_choice_list: VBoxContainer = get_node_or_null("%JackpotChoiceList")
+
 var _save_manager: Node = null
 var selected_item_id: String = ""
 var selected_tier: String = "1"
 var _detail_card_stylebox: StyleBoxFlat = null
 var _tier_badge_stylebox: StyleBoxFlat = null
+var _jackpot_badge_stylebox: StyleBoxFlat = null
 var _detail_tween: Tween = null
 var _redeem_punch_tween: Tween = null
+var _jackpot_choice_tween: Tween = null
 
 var _is_holding: bool = false
 var _hold_progress: float = 0.0
 var _is_redeeming: bool = false
+var _is_choosing_jackpot: bool = false
+var _jackpot_choice_tier: String = "1"
 var _panel_origin_pos: Vector2 = Vector2.ZERO
 var _has_origin_pos: bool = false
 
@@ -88,6 +100,8 @@ func _ready() -> void:
 
 	if item_detail_panel:
 		item_detail_panel.hide()
+	if jackpot_choice_panel:
+		jackpot_choice_panel.hide()
 
 func _process(delta: float) -> void:
 	if not item_detail_panel or not item_detail_panel.visible:
@@ -130,11 +144,17 @@ func _setup_detail_styleboxes() -> void:
 		if badge_style is StyleBoxFlat:
 			_tier_badge_stylebox = badge_style.duplicate() as StyleBoxFlat
 			tier_badge.add_theme_stylebox_override("normal", _tier_badge_stylebox)
+	if jackpot_choice_badge:
+		var jp_badge_style := jackpot_choice_badge.get_theme_stylebox("normal")
+		if jp_badge_style is StyleBoxFlat:
+			_jackpot_badge_stylebox = jp_badge_style.duplicate() as StyleBoxFlat
+			jackpot_choice_badge.add_theme_stylebox_override("normal", _jackpot_badge_stylebox)
 
 func open_inventory(save_manager: Node) -> void:
 	_save_manager = save_manager
 	RewardCatalog.load_and_apply_user_rewards()
 	_hide_detail_panel_immediate()
+	_hide_jackpot_choice_immediate()
 	refresh_grid()
 	move_to_front()
 	show()
@@ -288,6 +308,8 @@ func _close_detail_panel() -> void:
 	await _detail_tween.finished
 	if item_detail_panel:
 		item_detail_panel.hide()
+	if jackpot_choice_panel:
+		jackpot_choice_panel.hide()
 
 func _hide_detail_panel_immediate() -> void:
 	_kill_detail_tween()
@@ -373,25 +395,29 @@ func _execute_redeem() -> void:
 		_reset_hold_state()
 		return
 
-	var used: bool = _save_manager.use_item(selected_item_id)
+	var redeemed_item_id: String = selected_item_id
+	var redeemed_tier: String = selected_tier
+	var should_open_jackpot_choice: bool = RewardCatalog.is_tier1_or_tier2_jackpot(redeemed_item_id)
+
+	var used: bool = _save_manager.use_item(redeemed_item_id)
 	refresh_grid()
 	if not used:
 		_reset_hold_state()
 		_close_detail_panel()
 		return
 
-	item_redeemed.emit(selected_item_id)
+	item_redeemed.emit(redeemed_item_id)
 
 	# 2. Nổ hạt RedeemParticles và phát âm thanh phân cấp theo Tier
-	_trigger_redeem_particles(selected_tier)
-	_play_redeem_burst_audio(selected_tier)
-	_play_card_redeem_punch(selected_tier)
+	_trigger_redeem_particles(redeemed_tier)
+	_play_redeem_burst_audio(redeemed_tier)
+	_play_card_redeem_punch(redeemed_tier)
 
-	var remaining_qty: int = int(_save_manager.get_inventory().get(selected_item_id, 0))
+	var remaining_qty: int = int(_save_manager.get_inventory().get(redeemed_item_id, 0))
 	if remaining_qty > 0 and detail_quantity_label:
 		detail_quantity_label.text = "Đang có: x%d" % remaining_qty
 
-	var wait_time: float = 0.65 if selected_tier == "3" else 0.45
+	var wait_time: float = 0.65 if redeemed_tier == "3" else 0.45
 	await get_tree().create_timer(wait_time).timeout
 
 	_is_redeeming = false
@@ -402,7 +428,10 @@ func _execute_redeem() -> void:
 	if detail_close_button:
 		detail_close_button.disabled = false
 
-	if remaining_qty <= 0:
+	if should_open_jackpot_choice:
+		_hide_detail_panel_immediate()
+		_open_jackpot_choice_panel(redeemed_tier)
+	elif remaining_qty <= 0:
 		_close_detail_panel()
 
 func _trigger_redeem_particles(tier: String) -> void:
@@ -491,7 +520,186 @@ func _on_detail_backdrop_gui_input(event: InputEvent) -> void:
 		_close_detail_panel()
 
 func _on_close_button_pressed() -> void:
-	if _is_redeeming:
+	if _is_redeeming or _is_choosing_jackpot:
 		return
 	_hide_detail_panel_immediate()
+	_hide_jackpot_choice_immediate()
 	hide()
+
+# ==========================================
+# CHỌN PHẦN THƯỞNG JACKPOT TIER 1 & TIER 2
+# ==========================================
+
+func _open_jackpot_choice_panel(tier: String) -> void:
+	if not jackpot_choice_panel or not jackpot_choice_list:
+		return
+
+	var options: Array[Dictionary] = RewardCatalog.get_selectable_jackpot_rewards(tier)
+	if options.is_empty():
+		return
+
+	_is_choosing_jackpot = true
+	_jackpot_choice_tier = tier
+
+	var style_cfg: Dictionary = TIER_STYLES.get(tier, TIER_STYLES["1"])
+	var accent: Color = style_cfg["accent"]
+	var badge_bg: Color = style_cfg["badge_bg"]
+
+	if jackpot_choice_badge:
+		jackpot_choice_badge.text = "🌟 JACKPOT %s" % str(style_cfg["label"])
+		jackpot_choice_badge.add_theme_color_override("font_color", accent)
+	if _jackpot_badge_stylebox:
+		_jackpot_badge_stylebox.bg_color = badge_bg
+		_jackpot_badge_stylebox.border_color = accent
+	if jackpot_choice_title:
+		jackpot_choice_title.text = "Chọn 1 phần thưởng %s" % str(style_cfg["label"])
+	if jackpot_choice_subtitle:
+		jackpot_choice_subtitle.text = "Chọn 1 phần thưởng cùng loại để thêm trực tiếp vào túi đồ:"
+
+	for child in jackpot_choice_list.get_children():
+		jackpot_choice_list.remove_child(child)
+		child.queue_free()
+
+	for option in options:
+		var option_card := _create_jackpot_option_card(option, accent)
+		jackpot_choice_list.add_child(option_card)
+
+	_kill_jackpot_choice_tween()
+	jackpot_choice_panel.move_to_front()
+	jackpot_choice_panel.modulate.a = 0.0
+	jackpot_choice_panel.show()
+
+	if jackpot_choice_card:
+		jackpot_choice_card.scale = Vector2(0.92, 0.92)
+		await get_tree().process_frame
+		jackpot_choice_card.pivot_offset = jackpot_choice_card.size * 0.5
+
+	_jackpot_choice_tween = create_tween().set_parallel(true)
+	_jackpot_choice_tween.tween_property(jackpot_choice_panel, "modulate:a", 1.0, 0.16)\
+		.set_trans(Tween.TRANS_SINE)\
+		.set_ease(Tween.EASE_OUT)
+	if jackpot_choice_card:
+		_jackpot_choice_tween.tween_property(jackpot_choice_card, "scale", Vector2.ONE, 0.22)\
+			.set_trans(Tween.TRANS_BACK)\
+			.set_ease(Tween.EASE_OUT)
+
+func _create_jackpot_option_card(option: Dictionary, accent: Color) -> PanelContainer:
+	var item_id: String = str(option.get("id", ""))
+	var title: String = str(option.get("title", item_id))
+	var description: String = str(option.get("body", option.get("description", "")))
+	var icon: Texture2D = option.get("icon", null) as Texture2D
+
+	var card := PanelContainer.new()
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color(0.14509805, 0.16470589, 0.23137255, 1.0)
+	card_style.set_border_width_all(2)
+	card_style.border_color = Color(accent.r, accent.g, accent.b, 0.55)
+	card_style.set_corner_radius_all(8)
+	card.add_theme_stylebox_override("panel", card_style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	card.add_child(margin)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 14)
+	margin.add_child(hbox)
+
+	var icon_rect := TextureRect.new()
+	icon_rect.custom_minimum_size = Vector2(54, 54)
+	icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon_rect.texture = icon
+	hbox.add_child(icon_rect)
+
+	var text_box := VBoxContainer.new()
+	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text_box.add_theme_constant_override("separation", 4)
+	hbox.add_child(text_box)
+
+	var title_lbl := Label.new()
+	title_lbl.text = title
+	title_lbl.add_theme_font_size_override("font_size", 15)
+	title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_box.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = description
+	desc_lbl.add_theme_font_size_override("font_size", 12)
+	desc_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.94, 1.0))
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_box.add_child(desc_lbl)
+
+	var select_btn := Button.new()
+	select_btn.text = "Chọn"
+	select_btn.custom_minimum_size = Vector2(84, 36)
+	select_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if detail_use_button:
+		for style_name in ["normal", "hover", "pressed"]:
+			var btn_style := detail_use_button.get_theme_stylebox(style_name)
+			if btn_style != null:
+				select_btn.add_theme_stylebox_override(style_name, btn_style)
+	select_btn.pressed.connect(_on_jackpot_option_selected.bind(item_id))
+	hbox.add_child(select_btn)
+
+	return card
+
+func _on_jackpot_option_selected(chosen_item_id: String) -> void:
+	if not _is_choosing_jackpot or chosen_item_id.is_empty():
+		return
+	_is_choosing_jackpot = false
+
+	# Vô hiệu hóa các nút để tránh bấm đúp
+	if jackpot_choice_list:
+		for card in jackpot_choice_list.get_children():
+			for btn in card.find_children("*", "Button", true, false):
+				if btn is Button:
+					btn.disabled = true
+
+	if _save_manager != null and _save_manager.has_method("add_item"):
+		_save_manager.add_item(chosen_item_id, 1)
+
+	refresh_grid()
+	_play_redeem_burst_audio(_jackpot_choice_tier)
+	jackpot_reward_selected.emit(chosen_item_id)
+	await _close_jackpot_choice_panel()
+
+func _close_jackpot_choice_panel() -> void:
+	if not jackpot_choice_panel or not jackpot_choice_panel.visible:
+		return
+
+	_kill_jackpot_choice_tween()
+	if jackpot_choice_card:
+		jackpot_choice_card.pivot_offset = jackpot_choice_card.size * 0.5
+
+	_jackpot_choice_tween = create_tween().set_parallel(true)
+	_jackpot_choice_tween.tween_property(jackpot_choice_panel, "modulate:a", 0.0, 0.14)\
+		.set_trans(Tween.TRANS_SINE)\
+		.set_ease(Tween.EASE_IN)
+	if jackpot_choice_card:
+		_jackpot_choice_tween.tween_property(jackpot_choice_card, "scale", Vector2(0.94, 0.94), 0.14)\
+			.set_trans(Tween.TRANS_SINE)\
+			.set_ease(Tween.EASE_IN)
+
+	await _jackpot_choice_tween.finished
+	if jackpot_choice_panel:
+		jackpot_choice_panel.hide()
+
+func _hide_jackpot_choice_immediate() -> void:
+	_kill_jackpot_choice_tween()
+	_is_choosing_jackpot = false
+	if jackpot_choice_panel:
+		jackpot_choice_panel.modulate.a = 1.0
+		jackpot_choice_panel.hide()
+	if jackpot_choice_card:
+		jackpot_choice_card.scale = Vector2.ONE
+
+func _kill_jackpot_choice_tween() -> void:
+	if _jackpot_choice_tween and _jackpot_choice_tween.is_running():
+		_jackpot_choice_tween.kill()

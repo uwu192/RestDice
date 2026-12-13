@@ -89,6 +89,20 @@ corner_radius_bottom_left = 6
 offsets = PackedFloat32Array(0, 0.72, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jackpot_card"]
+bg_color = Color(0.09803922, 0.11372549, 0.16470589, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.81960785, 0.4, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(1, 0.81960785, 0.4, 0.35)
+shadow_size = 22
+
 [node name="InventoryOverlay" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -341,3 +355,89 @@ unique_name_in_owner = true
 
 [node name="RedeemBurstAudio" type="AudioStreamPlayer" parent="ItemDetailPanel"]
 unique_name_in_owner = true
+
+[node name="JackpotChoicePanel" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="JackpotChoiceBackdrop" type="ColorRect" parent="JackpotChoicePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="JackpotChoiceCenter" type="CenterContainer" parent="JackpotChoicePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="JackpotChoiceCard" type="PanelContainer" parent="JackpotChoicePanel/JackpotChoiceCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 480)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_jackpot_card")
+
+[node name="MarginContainer" type="MarginContainer" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBoxContainer" type="VBoxContainer" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderBox" type="VBoxContainer" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JackpotChoiceBadge" type="Label" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer/HeaderBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_tier_badge")
+text = "🌟 JACKPOT TIER 1"
+
+[node name="JackpotChoiceTitle" type="Label" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer/HeaderBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 21
+text = "Chọn 1 phần thưởng cùng loại"
+
+[node name="JackpotChoiceSubtitle" type="Label" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer/HeaderBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "Phần thưởng bạn chọn sẽ được thêm trực tiếp vào túi đồ."
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="JackpotChoiceScroll" type="ScrollContainer" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="JackpotChoiceList" type="VBoxContainer" parent="JackpotChoicePanel/JackpotChoiceCenter/JackpotChoiceCard/MarginContainer/VBoxContainer/JackpotChoiceScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10

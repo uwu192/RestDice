@@ -1,0 +1,363 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/reward_editor_overlay.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Classic/Classic_six.png" id="2_classic_dice"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Gold/Gold_six.png" id="3_gold_dice"]
+[ext_resource type="Texture2D" path="res://material/Sprites/Dice/Dark/Dark_Sprite/Dark_six.png" id="4_dark_dice"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.11764706, 0.13333334, 0.1882353, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.29803923, 0.7882353, 0.9411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tier1_card"]
+bg_color = Color(0.14509805, 0.16470589, 0.23137255, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.79607844, 0.8352941, 0.88235295, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tier2_card"]
+bg_color = Color(0.16470589, 0.16078432, 0.20392157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.81960785, 0.4, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tier3_card"]
+bg_color = Color(0.09803922, 0.14509805, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.9607843, 1, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_btn"]
+bg_color = Color(0.14509805, 0.5882353, 0.4509804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32941177, 0.85882354, 0.6901961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_btn_hover"]
+bg_color = Color(0.18431373, 0.6901961, 0.53333336, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5019608, 0.9411765, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_btn_pressed"]
+bg_color = Color(0.105882354, 0.45882353, 0.34901962, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32941177, 0.85882354, 0.6901961, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="RewardEditorOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainPanel" type="PanelContainer" parent="CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderBar" type="HBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/HeaderBar"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(104, 36)
+layout_mode = 2
+text = "← Quay lại"
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/HeaderBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 22
+text = "Phần thưởng xúc xắc"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/HeaderBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "Chọn 1 trong 3 xúc xắc để xem phần thưởng. Mặt 2, 3, 4, 5 có thể tùy chỉnh; mặt 1 và 6 chỉ xem."
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="TierSelectionView" type="CenterContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DiceCardsRow" type="HBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Tier1Card" type="PanelContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow"]
+custom_minimum_size = Vector2(204, 280)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tier1_card")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card/Margin/VBox"]
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("2_classic_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8862745, 0.9098039, 0.9411765, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tier 1"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "Xúc xắc Classic"
+horizontal_alignment = 1
+
+[node name="Tier1CardButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier1Card/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Xem & Sửa"
+
+[node name="Tier2Card" type="PanelContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow"]
+custom_minimum_size = Vector2(204, 280)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tier2_card")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card/Margin/VBox"]
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("3_gold_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.81960785, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tier 2"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "Xúc xắc Gold"
+horizontal_alignment = 1
+
+[node name="Tier2CardButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier2Card/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Xem & Sửa"
+
+[node name="Tier3Card" type="PanelContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow"]
+custom_minimum_size = Vector2(204, 280)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tier3_card")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card/Margin/VBox"]
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("4_dark_dice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9607843, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tier 3"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "Xúc xắc Dark"
+horizontal_alignment = 1
+
+[node name="Tier3CardButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierSelectionView/DiceCardsRow/Tier3Card/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Xem & Sửa"
+
+[node name="TierDetailView" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="FacesScroll" type="ScrollContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FacesList" type="VBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView/FacesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="FooterBar" type="HBoxContainer" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView/FooterBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = ""
+autowrap_mode = 3
+
+[node name="CancelButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView/FooterBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 38)
+layout_mode = 2
+text = "Đóng"
+
+[node name="SaveButton" type="Button" parent="CenterContainer/MainPanel/MarginContainer/VBoxContainer/TierDetailView/FooterBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 38)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_save_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_save_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_save_btn_pressed")
+text = "Lưu phần thưởng"

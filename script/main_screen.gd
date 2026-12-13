@@ -1,8 +1,8 @@
 extends Control
 
 const REWARD_COSTS: Dictionary = {
-	"1": 3,
-	"2": 10
+	"1": 15,
+	"2": 45
 }
 
 var roll: Dictionary = {
@@ -28,9 +28,11 @@ const CHIME_START_TIME: float = 1.58
 @export var jackpot_flash_color: Color = Color("#fff3b0")
 
 @export_group("Tier 3 Sidebar")
-@export var tier3_max_points: int = 10
+@export var tier3_max_points: int = 50
 @export var tier1_roll_points: int = 1
 @export var tier2_roll_points: int = 3
+@export var tier1_jackpot_bonus_points: int = 1
+@export var tier2_jackpot_bonus_points: int = 3
 @export var tier3_fill_sound: AudioStream
 @export var tier3_unlock_sound: AudioStream
 @export var tier3_refill_sound: AudioStream
@@ -532,7 +534,10 @@ func _start_roll_scene(selected_type: String) -> void:
 		print("Vinh quang thuộc về bạn! Phần thưởng: ", reward, " | Mặt: ", winning_face)
 		_apply_jackpot_roll_bonus(selected_type, winning_face)
 		var reward_id: String = RewardCatalog.resolve_reward_id(reward, selected_type, winning_face)
-		$SaveManager.add_item(reward_id, 1)
+		if reward_id.is_empty():
+			$SaveManager.save_roll_data(roll, tier3_progress)
+		else:
+			$SaveManager.add_item(reward_id, 1)
 		_update_ui()
 		_show_reward_popup(reward, winning_face)
 	)
@@ -542,9 +547,17 @@ func _start_roll_scene(selected_type: String) -> void:
 func _apply_jackpot_roll_bonus(selected_type: String, winning_face: String) -> void:
 	if winning_face != "Face6":
 		return
-	if selected_type == "2":
+	if selected_type == "1":
+		if tier1_jackpot_bonus_points > 0:
+			_add_tier3_points(tier1_jackpot_bonus_points)
+			pending_tier3_points += tier1_jackpot_bonus_points
+			print("Jackpot Tier 1! Cộng thêm %d điểm cho sidebar Tier 3." % tier1_jackpot_bonus_points)
+	elif selected_type == "2":
 		roll["1"] += 1
-		print("Jackpot Tier 2! Cộng thêm 1 lượt xúc xắc Tier 1.")
+		if tier2_jackpot_bonus_points > 0:
+			_add_tier3_points(tier2_jackpot_bonus_points)
+			pending_tier3_points += tier2_jackpot_bonus_points
+		print("Jackpot Tier 2! Cộng thêm 1 lượt xúc xắc Tier 1 và %d điểm cho sidebar Tier 3." % tier2_jackpot_bonus_points)
 	elif selected_type == "3":
 		roll["2"] += 1
 		print("Jackpot Tier 3! Cộng thêm 1 lượt xúc xắc Tier 2.")

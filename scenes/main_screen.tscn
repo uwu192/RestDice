@@ -77,7 +77,8 @@ offset_right = -714.0
 offset_bottom = -413.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Test 1	"
+text = "Test 1
+(15xu)"
 
 [node name="Reward2" type="Button" parent="." unique_id=757189191]
 layout_mode = 1
@@ -91,7 +92,7 @@ offset_bottom = -418.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Test 2
-"
+(45xu)"
 
 [node name="Label2" type="Label" parent="." unique_id=2036230077]
 modulate = Color(0.3755271, 0.80532277, 0.9072257, 1)
@@ -123,7 +124,7 @@ offset_right = 253.0
 offset_bottom = 307.0
 text = "Start screen roll"
 
-[node name="InventoryButton" type="Button" parent="."]
+[node name="InventoryButton" type="Button" parent="." unique_id=148680609]
 layout_mode = 0
 offset_left = 194.0
 offset_top = 325.0
@@ -308,19 +309,19 @@ theme_override_font_sizes/font_size = 18
 text = "🎉 PHẦN THƯỞNG CỦA BẠN 🎉"
 horizontal_alignment = 1
 
-[node name="RewardContentBox" type="VBoxContainer" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer"]
+[node name="RewardContentBox" type="VBoxContainer" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer" unique_id=1413657857]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="RewardCategoryHeader" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox"]
+[node name="RewardCategoryHeader" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox" unique_id=330307178]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "⚪ Thường"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox"]
+[node name="HSeparator" type="HSeparator" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox" unique_id=451320395]
 layout_mode = 2
 
 [node name="RewardTextLabel" type="Label" parent="RewardPopupOverlay/CenterContainer/RewardPanel/MarginContainer/VBoxContainer/RewardContentBox" unique_id=1378814860]
@@ -344,9 +345,10 @@ unique_name_in_owner = true
 [node name="Tier3Audio" type="AudioStreamPlayer" parent="." unique_id=2046548774]
 unique_name_in_owner = true
 
-[node name="InventoryOverlay" parent="." instance=ExtResource("6_inventory_overlay")]
+[node name="InventoryOverlay" parent="." unique_id=350262465 instance=ExtResource("6_inventory_overlay")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
 
 [connection signal="pressed" from="Reward1" to="." method="_on_reward_1_pressed"]
 [connection signal="pressed" from="Reward2" to="." method="_on_reward_2_pressed"]
